@@ -1,0 +1,125 @@
+/* Telas da história: páginas antes das batalhas, diário e o diário para reler. */
+
+.story {
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* A cena fica escura e um pouco apagada: o texto é o centro. */
+.story__frame {
+  position: relative;
+  overflow: hidden;
+  background: #0b1510;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.story__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, transparent 35%, rgba(8, 6, 16, 0.75) 100%);
+  pointer-events: none;
+}
+
+.story__scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: saturate(0.55) brightness(0.8);
+}
+
+.story--diary .story__scene {
+  filter: saturate(0.35) brightness(0.65) sepia(0.25);
+}
+
+.story__page {
+  flex: 1;
+  padding: 0 4px;
+}
+
+.story__eyebrow {
+  margin: 0 0 6px;
+}
+
+.story__title {
+  margin: 0 0 18px;
+  font-family: var(--font-px);
+  font-weight: 400;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--text);
+}
+
+.story__line {
+  margin: 0 0 12px;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: #d9d3ea;
+  animation: story-in 0.9s ease-out both;
+  animation-delay: calc(0.25s + var(--i, 0) * 0.7s);
+}
+
+.story--diary .story__line {
+  font-style: italic;
+  color: #e4dcc8;
+}
+
+.story__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.story__next {
+  min-width: 170px;
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Diário para reler */
+.journal__entry {
+  padding: 16px 18px;
+}
+
+.journal__entry .quest__title {
+  margin-bottom: 10px;
+}
+
+.journal__line {
+  margin: 0 0 6px;
+  line-height: 1.5;
+  color: #d9d3ea;
+}
+
+.journal__entry--diary .journal__line {
+  font-style: italic;
+  color: #e4dcc8;
+}
+
+/* Cartão do diário no início: destaca quando há página nova. */
+.journal-card--new {
+  box-shadow:
+    0 -3px 0 0 var(--gold-2),
+    0 3px 0 0 var(--gold-2),
+    -3px 0 0 0 var(--gold-2),
+    3px 0 0 0 var(--gold-2);
+}

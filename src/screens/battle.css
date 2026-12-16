@@ -1,0 +1,467 @@
+/*
+ * Tela de batalha v3 (Etapa 6, 14/12/2026) — formato misto, celular em pé.
+ * As molduras de pixel (--bt-panel, --bt-btn...) são PNGs gerados da arte v3
+ * (src/art/v3/ui.ts) e entram por border-image, com fatias de 4 px.
+ */
+.bt {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100dvh;
+  color: #ece8f7;
+}
+
+.bt img {
+  image-rendering: pixelated;
+}
+
+.bt-panel {
+  border: 8px solid transparent;
+  border-image: var(--bt-panel) 4 fill / 8px;
+  padding: 2px 6px;
+}
+
+.bt__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bt__eyebrow {
+  margin: 0;
+  font-size: 13px;
+  color: #a49cc4;
+}
+
+.bt__title {
+  margin: 0;
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.05;
+}
+
+.bt__round {
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-size: 20px;
+  color: #f4c95d;
+  white-space: nowrap;
+}
+
+.bt__order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bt-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  background: #2a2433;
+  border: 2px solid #3d3550;
+  font-size: 13px;
+  color: #c9c2dc;
+}
+
+.bt-chip__face {
+  width: 30px;
+  height: 30px;
+  background: #1d3a2a;
+}
+
+.bt-chip--player {
+  border-color: #5b4938;
+}
+
+.bt-chip.is-current {
+  border-color: #f4c95d;
+  color: #fff6cf;
+}
+
+.bt-chip.is-down {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.bt__scene {
+  box-shadow: 0 0 0 3px #0b0818;
+}
+
+.bt__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.bt__targets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #a49cc4;
+}
+
+.bt__targets[hidden] {
+  display: none;
+}
+
+.bt-target {
+  appearance: none;
+  box-shadow: none;
+  border-radius: 0;
+  font: inherit;
+  letter-spacing: normal;
+  color: #ece8f7;
+  background: #2a2433;
+  border: 2px solid #3d3550;
+  padding: 6px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.bt-target.is-on {
+  border-color: #f4c95d;
+  color: #fff6cf;
+}
+
+.bt-target:focus-visible {
+  outline: 2px solid #f4c95d;
+  outline-offset: 2px;
+}
+
+.bt__name {
+  margin: 0;
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-size: 20px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bt__level {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: #a49cc4;
+}
+
+.bt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: #d8c9a4;
+}
+
+.bt-ico,
+.bt-status img {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.bt-meter {
+  display: grid;
+  grid-template-columns: 20px 44px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.bt-meter b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 64px;
+  text-align: right;
+}
+
+.bt-bar {
+  width: 100%;
+  height: 14px;
+}
+
+.bt__hint {
+  margin: 0;
+  min-height: 1.3em;
+  color: #f4c95d;
+  font-size: 14px;
+}
+
+.bt__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bt__skills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bt__skills[hidden] {
+  display: none;
+}
+
+.bt-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 8px solid transparent;
+  border-image: var(--bt-btn) 4 fill / 8px;
+  image-rendering: pixelated;
+  color: #fff6cf;
+  cursor: pointer;
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-size: 21px;
+  text-align: center;
+}
+
+.bt-btn img {
+  width: 18px;
+  height: 18px;
+}
+
+.bt-btn:active:not(:disabled) {
+  border-image-source: var(--bt-btn-down);
+  transform: translateY(2px);
+}
+
+.bt-btn:disabled {
+  border-image-source: var(--bt-btn-off);
+  color: #8f8698;
+  cursor: default;
+}
+
+.bt-btn:focus-visible {
+  outline: 2px solid #f4c95d;
+  outline-offset: 2px;
+}
+
+.bt-btn--skill {
+  flex: 1 1 30%;
+  flex-direction: column;
+  gap: 0;
+  font-size: 17px;
+  min-height: 52px;
+  line-height: 1;
+}
+
+.bt-btn--skill small {
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  color: #d8c9a4;
+  margin-top: 3px;
+}
+
+.bt-btn--skill:disabled small {
+  color: #8f8698;
+}
+
+/* Próxima batalha: o nome da batalha vai embaixo, menor. */
+.bt-btn--next {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1;
+  min-height: 52px;
+}
+
+.bt-btn--next small {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: #d8c9a4;
+  margin-top: 4px;
+}
+
+/* Magia: borda e texto violeta, para se diferenciar das técnicas de cajado. */
+.bt-btn--spell {
+  color: #e6dcff;
+  box-shadow: inset 0 0 0 2px #7d5bd6;
+}
+
+.bt-btn--spell small {
+  color: #bfa9f2;
+}
+
+.bt-btn--quiet {
+  border-image-source: var(--bt-btn-off);
+  color: #ece8f7;
+}
+
+.bt__log {
+  font-size: 13px;
+  color: #a49cc4;
+  min-height: 76px;
+}
+
+.bt__log p {
+  margin: 0 0 2px;
+}
+
+.bt__log p.is-new {
+  color: #ece8f7;
+}
+
+.bt__result {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(10, 8, 20, 0.8);
+}
+
+.bt__result[hidden] {
+  display: none;
+}
+
+/* Despertar arcano: escurece embaixo e deixa a cena (a coroa brilhando) à vista. */
+.bt__awaken {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 20px 32px;
+  background: linear-gradient(to bottom, rgba(10, 8, 20, 0.15) 0%, rgba(10, 8, 20, 0.55) 35%, rgba(10, 8, 20, 0.95) 62%);
+  animation: bt-awaken-fade 0.8s ease-out both;
+}
+
+.bt__awaken[hidden] {
+  display: none;
+}
+
+.bt-awaken {
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.bt-awaken > * {
+  margin: 0;
+  animation: bt-awaken-in 0.9s ease-out both;
+  animation-delay: calc(0.4s + var(--i, 0) * 1s);
+}
+
+.bt-awaken__line {
+  font-size: 16px;
+  color: #d9d3ea;
+  font-style: italic;
+}
+
+.bt-awaken__title {
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-size: 34px;
+  font-weight: 400;
+  color: #c9a8ff;
+  text-shadow: 0 0 12px rgba(150, 110, 255, 0.55);
+}
+
+.bt-awaken__note {
+  font-size: 13px;
+  color: #a49cc4;
+}
+
+.bt-awaken__go {
+  margin-top: 8px;
+}
+
+@keyframes bt-awaken-fade {
+  from { opacity: 0; }
+}
+
+@keyframes bt-awaken-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt__awaken,
+  .bt-awaken > * {
+    animation: none;
+  }
+}
+
+.bt-result {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  padding: 14px 12px 12px;
+}
+
+.bt-result h2 {
+  margin: 0;
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 40px;
+  color: #f4c95d;
+}
+
+.bt-result--lose h2 {
+  color: #d8c9a4;
+}
+
+.bt-result p {
+  margin: 6px 0;
+}
+
+.bt-result__star {
+  width: 27px;
+  height: 27px;
+  margin: 0 3px;
+}
+
+
+.bt-result__note {
+  font-size: 12px;
+  color: #a49cc4;
+}
+
+/* Dica na derrota: o caminho é a vida real. */
+.bt-result__tip {
+  font-size: 13px;
+  color: #f4c95d;
+  border-top: 1px solid rgba(244, 201, 93, 0.25);
+  padding-top: 8px;
+}
+
+.bt-result__level {
+  font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
+  font-size: 22px;
+  color: #8fbf62;
+}
+
+.bt-result__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
