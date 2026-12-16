@@ -45,6 +45,12 @@
   line-height: 1.05;
 }
 
+.bt__top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .bt__round {
   font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
   font-size: 20px;

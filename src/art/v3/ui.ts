@@ -15,7 +15,7 @@ import { c } from './palette';
 // ------------------------------------------------------------------ ícones
 
 /** Ícones 9×9 dos painéis (contorno escuro, luz no alto). */
-export type Ui3Icon = 'heart' | 'mana' | 'sword' | 'shield' | 'star' | 'coin' | 'tomato' | 'gift' | 'check' | 'scroll' | 'disk' | 'book';
+export type Ui3Icon = 'heart' | 'mana' | 'sword' | 'shield' | 'star' | 'coin' | 'tomato' | 'gift' | 'check' | 'scroll' | 'disk' | 'book' | 'sound' | 'mute';
 
 const ICON_ART: Record<Ui3Icon, { rows: string[]; colors: Record<string, string> }> = {
   heart: {
@@ -71,9 +71,19 @@ const ICON_ART: Record<Ui3Icon, { rows: string[]; colors: Record<string, string>
     rows: ['.oooooooo', 'osaaaaaao', 'osabbbbao', 'osaagaaao', 'osaaaaaao', 'osaaaaaao', 'osaaaaaao', 'osppppppo', '.oooooooo'],
     colors: { o: c('ink', 1), s: c('leather', 1), a: c('leather', 3), b: c('trim', 1), g: c('sun', 0), p: c('trim', 3) },
   },
+  /** Alto-falante com duas ondas (som ligado). */
+  sound: {
+    rows: ['...o.....', '..oo...w.', 'ooaao...w', 'oaaao.w.w', 'oaaao.w.w', 'oaaao.w.w', 'ooaao...w', '..oo...w.', '...o.....'],
+    colors: { o: c('ink', 1), a: c('trim', 2), w: c('sun', 1) },
+  },
+  /** Alto-falante com um X vermelho (som desligado). */
+  mute: {
+    rows: ['...o.....', '..oo.....', 'ooaao....', 'oaaaor..r', 'oaaao.rr.', 'oaaao.rr.', 'ooaaor..r', '..oo.....', '...o.....'],
+    colors: { o: c('ink', 1), a: c('trim', 2), r: c('fungus', 3) },
+  },
 };
 
-export const UI3_ICONS: readonly Ui3Icon[] = ['heart', 'mana', 'sword', 'shield', 'star', 'coin', 'tomato', 'gift', 'check', 'scroll', 'disk', 'book'];
+export const UI3_ICONS: readonly Ui3Icon[] = ['heart', 'mana', 'sword', 'shield', 'star', 'coin', 'tomato', 'gift', 'check', 'scroll', 'disk', 'book', 'sound', 'mute'];
 
 export function ui3Icon(id: Ui3Icon): PixelCanvas {
   const { rows, colors } = ICON_ART[id];

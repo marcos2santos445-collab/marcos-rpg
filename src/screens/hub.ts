@@ -17,6 +17,7 @@ import {
   type KeyValueStorage,
 } from '../storage/save';
 import { ICONS, enemyArt } from './art';
+import { soundToggleHtml, wireSoundToggle } from './soundToggle';
 import { mountMiniScene } from './miniScene';
 
 const STAT_ICONS: Partial<Record<keyof Attributes, string>> = {
@@ -49,7 +50,10 @@ export function mountHub(root: HTMLElement, storage: KeyValueStorage, nav: HubNa
     <main class="hub">
       <header class="hub__top">
         <span class="brand">MARCOS</span>
-        <span class="gold-pill" aria-label="Ouro">${ICONS.coin}<strong data-gold></strong></span>
+        <div class="hub__top-right">
+          <span class="gold-pill" aria-label="Ouro">${ICONS.coin}<strong data-gold></strong></span>
+          ${soundToggleHtml(storage)}
+        </div>
       </header>
 
       <section class="hero" aria-label="Seu mago">
@@ -156,6 +160,7 @@ export function mountHub(root: HTMLElement, storage: KeyValueStorage, nav: HubNa
   const questEl = q('[data-quest]');
   const focusEl = q('[data-focus]');
   const goldEl = q('[data-gold]');
+  wireSoundToggle(root, storage);
   const goalsEl = q('[data-goals]');
   const shopNote = q('[data-shop-note]');
   const wishesNote = q('[data-wishes-note]');

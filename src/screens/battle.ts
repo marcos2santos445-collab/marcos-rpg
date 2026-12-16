@@ -39,6 +39,9 @@ import { loadSave, recordVictory, type KeyValueStorage } from '../storage/save';
 import { toPngUrl } from '../art/v2/render';
 import { buttonFrame3, miniBar3, panelFrame3, status3Icon, ui3Icon, type Ui3Icon } from '../art/v3/ui';
 import { BattleScene } from './battleScene';
+import { battleSounds, type MageKind } from '../audio/battleSounds';
+import { playSound } from '../audio/player';
+import { soundToggleHtml, wireSoundToggle } from './soundToggle';
 import { ATTRIBUTE_LABELS, type Attributes } from '../core/balance';
 import './battle.css';
 
@@ -97,7 +100,10 @@ export function mountBattle(
           <p class="bt__eyebrow">Batalha ${def.number} · ${regionOf(def).name}</p>
           <h1 class="bt__title">${def.title}</h1>
         </div>
-        <span class="bt__round" data-round></span>
+        <div class="bt__top-right">
+          <span class="bt__round" data-round></span>
+          ${soundToggleHtml(storage)}
+        </div>
       </header>
       <ol class="bt__order" aria-label="Ordem dos turnos" data-order></ol>
       <div class="bt__scene"><canvas class="bt__canvas" data-scene aria-hidden="true"></canvas></div>
@@ -132,6 +138,7 @@ export function mountBattle(
   const logEl = q('[data-log]');
   const resultEl = q('[data-result]');
   const awakenEl = q('[data-awaken]');
+  wireSoundToggle(root, storage);
 
   const scene = new BattleScene(q<HTMLCanvasElement>('[data-scene]'), state, {
     phase: campaignNumber(def),
@@ -230,10 +237,14 @@ export function mountBattle(
 
   // ------------------------------------------------------------ fluxo
 
-  /** Aplica a regra do motor e devolve o estado antes e depois (para a cena mostrar). */
-  const step = (fn: (s: BattleState) => BattleState) => () => {
+  /**
+   * Aplica a regra do motor e devolve o estado antes e depois (para a cena mostrar).
+   * A cena chama isto no instante do impacto, então os sons tocam junto com o golpe.
+   */
+  const step = (fn: (s: BattleState) => BattleState, mageKind?: MageKind) => () => {
     const before = state;
     state = fn(state);
+    for (const cue of battleSounds(before, state, mageKind)) playSound(cue.id, cue.delay, storage);
     render();
     return { before, after: state };
   };
@@ -270,6 +281,7 @@ export function mountBattle(
     busy = true;
     render();
     scene.awaken(healed);
+    playSound('magia', 0, storage);
     awakenEl.hidden = false;
     awakenEl.innerHTML = `
       <div class="bt-awaken" role="dialog" aria-modal="true" aria-labelledby="awaken-title">
@@ -291,7 +303,7 @@ export function mountBattle(
     if (busy || finished || !isPlayerTurn(state) || state.outcome !== 'ongoing') return;
     busy = true;
     render();
-    scene.mageAct(kind, step(fn), afterTurn);
+    scene.mageAct(kind, step(fn, kind), afterTurn);
   }
 
   function showResult(): void {
@@ -299,6 +311,7 @@ export function mountBattle(
     finished = true;
     const victory = state.outcome === 'victory';
     if (victory) scene.victory();
+    playSound(victory ? 'vitoria' : 'derrota', 0.25, storage);
     // Batalhas não pagam XP nem ouro: vencer só avança o mapa (15/12/2026).
     const first = victory && recordVictory(storage, def!.id).first;
     timer = window.setTimeout(() => openResult(victory, first), RESULT_DELAY_MS);

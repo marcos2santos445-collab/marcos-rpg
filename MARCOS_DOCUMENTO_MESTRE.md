@@ -794,6 +794,39 @@ regras e as diferenças em relação à identidade acima (dia × noite, de
 lado × de frente, Flutter × site) estão em **docs/DIRECAO_ARTISTICA.md**.
 Demonstração: `npm run dev` e abrir `/arte.html`.
 
+### Som e música --- DECIDIDO em 16/12/2026: chiptune feito no código
+
+-   Os sons são **criados no código**, no estilo chiptune (8 bits), sem
+    arquivos de áudio nem pacotes de terceiros: o navegador sintetiza na
+    hora (Web Audio). Ondas de pulso, triângulo e ruído.
+-   No mesmo dia foi testada uma versão realista, com gravações dos pacotes
+    CC0 do Kenney (Impact Sounds e RPG Audio). O usuário comparou e
+    **preferiu manter o 8 bits**. Os candidatos realistas foram descartados.
+-   Primeira etapa: **sons da batalha**, **ligados no jogo em 16/12/2026**:
+    golpe do cajado, lançar magia, mago leva dano, defender, recuperar vida,
+    inimigo derrotado, vitória e derrota. Efeitos até 0,5 s; vitória e
+    derrota até 1,6 s. Tocam no instante do impacto da animação. Regras em
+    `src/audio/battleSounds.ts`: golpe/técnica de ataque → golpe; magia →
+    magia (ou cura, se só curou); defender → defesa; técnica de cura → cura;
+    inimigo acerta → dano (com defesa antes, se o mago estava defendendo ou
+    com a Barreira); inimigo cura aliado → cura; inimigo caiu → queda; o
+    Despertar → magia; fim da luta → vitória ou derrota.
+-   Botão de som ligado/desligado (ícone de alto-falante em pixel, com X
+    quando desligado) no topo do início e da batalha. Guardado numa chave
+    própria (`marcos.som`), fora do save e do backup. Começa ligado; ao
+    ligar, toca um som curto de confirmação.
+-   O aviso de fim do Pomodoro continua com o som próprio de antes e ainda
+    não obedece ao botão (a decidir: alarme de foco talvez deva tocar mesmo
+    com o som do jogo desligado).
+-   Código: dados em `src/audio/sounds.ts`, player em `src/audio/player.ts`
+    (volume geral e limitador suave, para sons somados não estourarem sem
+    abafar as batidas curtas), preferência em `src/audio/settings.ts`.
+    Prévia: `npm run dev` e abrir `/som.html` (não vai para o site
+    publicado).
+-   Depois: músicas (tema do início e da batalha), cliques de menu e um
+    aviso melhor para o fim do Pomodoro. Ainda não decidido se a música toca
+    durante o Foco (pode distrair).
+
 ## 11. Tecnologia e arquitetura
 
 ### Tecnologia — DECIDIDA em 04/12/2026
@@ -810,7 +843,7 @@ Demonstração: `npm run dev` e abrir `/arte.html`.
     backup previsto. Sincronização na nuvem (ex.: Supabase grátis) fica
     para o futuro.
 -   Hospedagem gratuita: **GitHub Pages** (escolhido em 11/12/2026;
-    ainda não publicado). Exige commits e envio do código ao GitHub.
+    **publicado em 16/12/2026**). Exige commits e envio do código ao GitHub.
     **Decidido em 16/12/2026:** repositório **público** (código e
     documentos visíveis); commits com o **e-mail privado do GitHub**
     (noreply), configurado só neste projeto; as **ferramentas de teste**
@@ -818,8 +851,10 @@ Demonstração: `npm run dev` e abrir `/arte.html`.
     (`npm run dev`), nunca no site publicado. A publicação é automática
     (`.github/workflows/publicar.yml`): a cada envio para a `main`, o
     GitHub confere os tipos, roda os testes, gera o site e publica; se
-    algo falhar, o site anterior continua no ar. Falta o usuário criar a
-    conta no GitHub.
+    algo falhar, o site anterior continua no ar. Endereço:
+    <https://marcos2santos445-collab.github.io/marcos-rpg/> (repositório
+    `marcos2santos445-collab/marcos-rpg`, formato SHA-1; um primeiro
+    repositório criado em SHA-256 por engano foi apagado e refeito).
 -   Se um dia for para a Play Store, o mesmo código pode ser empacotado
     com Capacitor.
 
