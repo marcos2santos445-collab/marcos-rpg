@@ -195,6 +195,23 @@ export const WISHES = {
 };
 
 /**
+ * Hábitos (decididos em 17/12/2026): pagam cheio nas primeiras vezes e caem aos poucos
+ * conforme o hábito se firma. Conta as vezes feitas, não a sequência: falhar um dia não zera nada.
+ * - Vezes 1 a fullUntil: recompensa cheia.
+ * - Depois, cai em linha reta até floorShare na vez floorAt (66 = média de dias para um
+ *   hábito se firmar, segundo estudos) e fica nesse piso para sempre.
+ * - Teto próprio por dia (separado do teto dos objetivos). Provisório: 100 XP = 5 hábitos novos.
+ */
+export const HABITS = {
+  reward: { xp: 20, gold: 50 },
+  fullUntil: 21,
+  floorAt: 66,
+  floorShare: 0.3,
+  dailyXpCap: 100,
+  maxTitleLength: 60,
+};
+
+/**
  * Teto técnico para os cálculos (o nível máximo de design ainda não foi definido).
  * Serve só para evitar laços infinitos com valores absurdos.
  */

@@ -6,6 +6,8 @@
  * - Contadores (ex.: "Assistir 1.000 filmes") pagam nos marcos de 10/25/50/75/100%.
  * - Teto diário de XP para Dia, Semana e Mês; teto semanal para Ano e Vida (15/12/2026).
  * - Contadores com meta abaixo de 10 pagam só nos 100%.
+ * - Tarefas (Dia) podem ser planejadas para um dia futuro e só são marcadas nele; os dias
+ *   passados mostram o que foi concluído (17/12/2026).
  * Todas as funções devolvem um save novo (não alteram o recebido).
  */
 import { GOALS } from '../core/balance';
@@ -58,6 +60,8 @@ export interface Goal {
   doneAt: number | null;
   /** O que foi pago ao marcar como concluído (para poder desfazer). */
   paid: { xp: number; gold: number; day: string } | null;
+  /** Só tarefas (Dia): dia para o qual foi planejada (AAAA-MM-DD). null = o dia em que foi criada. */
+  plannedFor: string | null;
 }
 
 export interface GoalReward {
@@ -88,6 +92,8 @@ export function newGoal(input: {
   title: string;
   difficulty: Difficulty;
   target?: number | null;
+  /** Só para tarefas (Dia): planejar para outro dia (AAAA-MM-DD, de hoje em diante). */
+  plannedFor?: string | null;
   now: number;
 }): Goal {
   const title = input.title.trim().replace(/\s+/g, ' ');
@@ -96,6 +102,12 @@ export function newGoal(input: {
   const target = input.target ?? null;
   if (target !== null && (!Number.isInteger(target) || target < 2 || target > GOALS.maxCounterTarget)) {
     throw new Error('A meta do contador deve ser um número inteiro de 2 para cima.');
+  }
+  let plannedFor = input.horizon === 'dia' ? (input.plannedFor ?? null) : null;
+  if (plannedFor !== null) {
+    if (!isValidDay(plannedFor)) throw new Error('Dia inválido.');
+    if (plannedFor < dayKey(input.now)) throw new Error('Não dá para planejar um dia que já passou.');
+    if (plannedFor === dayKey(input.now)) plannedFor = null;
   }
   return {
     id: input.id,
@@ -109,7 +121,54 @@ export function newGoal(input: {
     entries: [],
     doneAt: null,
     paid: null,
+    plannedFor,
   };
+}
+
+// ------------------------------------------------------------ dias (planejar e histórico)
+
+/** Meio-dia do dia que fica `offset` dias depois (ou antes) de `now`. */
+export function shiftDay(now: number, offset: number): number {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, 12).getTime();
+}
+
+/** Dia da tarefa: o planejado ou, sem plano, o dia em que foi criada. */
+export function goalDay(goal: Goal): string {
+  return goal.plannedFor ?? dayKey(goal.createdAt);
+}
+
+/** Tarefa planejada para um dia que ainda não chegou (não dá para marcar). */
+export function isPlannedAhead(goal: Goal, now: number): boolean {
+  return goal.doneAt === null && goal.plannedFor !== null && goal.plannedFor > dayKey(now);
+}
+
+/** Tarefas planejadas para um dia futuro. */
+export function plannedFor(goals: readonly Goal[], day: string): Goal[] {
+  return goals
+    .filter((g) => g.horizon === 'dia' && g.doneAt === null && g.plannedFor === day)
+    .sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** Histórico: tarefas concluídas num dia (na ordem em que foram concluídas). */
+export function doneOnDay(goals: readonly Goal[], day: string): Goal[] {
+  return goals
+    .filter((g) => g.horizon === 'dia' && g.doneAt !== null && dayKey(g.doneAt) === day)
+    .sort((a, b) => (a.doneAt ?? 0) - (b.doneAt ?? 0));
+}
+
+/** Pendente que veio de um dia anterior: devolve esse dia; senão, null. */
+export function pendingSince(goal: Goal, now: number): string | null {
+  if (goal.horizon !== 'dia' || goal.doneAt !== null) return null;
+  const day = goalDay(goal);
+  return day < dayKey(now) ? day : null;
+}
+
+/** "Trazer para hoje": a tarefa planejada passa a ser de hoje (dá para marcar já). */
+export function moveToToday(save: SaveData, id: string, now: number): SaveData {
+  const goal = findGoal(save, id);
+  if (!isPlannedAhead(goal, now)) return save;
+  return replaceGoal(save, { ...goal, plannedFor: dayKey(now) });
 }
 
 // ------------------------------------------------------------ períodos
@@ -139,6 +198,7 @@ export function periodKey(horizon: Horizon, timestamp: number): string {
  * Concluídos só aparecem no período em que foram concluídos.
  */
 export function isVisible(goal: Goal, now: number): boolean {
+  if (isPlannedAhead(goal, now)) return false;
   if (goal.doneAt === null) return true;
   return periodKey(goal.horizon, goal.doneAt) === periodKey(goal.horizon, now);
 }
@@ -244,6 +304,7 @@ export function completeGoal(save: SaveData, id: string, now: number): { save: S
   const goal = findGoal(save, id);
   if (goal.target !== null) throw new Error('Contadores avançam com +1, não são marcados.');
   if (goal.doneAt !== null) return { save, reward: { xp: 0, gold: 0, capped: false } };
+  if (isPlannedAhead(goal, now)) throw new Error('Esta tarefa é para outro dia.');
   const result = grant(save, goal.horizon, baseReward(goal.difficulty), now);
   const updated: Goal = {
     ...goal,
@@ -288,6 +349,7 @@ export function changeCount(
 ): { save: SaveData; rewards: GoalReward[] } {
   const goal = findGoal(save, id);
   if (goal.target === null) throw new Error('Este objetivo não é um contador.');
+  if (isPlannedAhead(goal, now)) throw new Error('Esta tarefa é para outro dia.');
   // Nunca abaixo do número de itens com nome: para tirar um deles, apague-o da lista.
   const count = Math.max(goal.entries.length, Math.min(goal.target, goal.count + Math.trunc(delta)));
   const base = baseReward(goal.difficulty);
@@ -461,5 +523,6 @@ export function parseGoal(value: unknown): Goal | null {
     entries,
     doneAt: num(v.doneAt),
     paid,
+    plannedFor: v.horizon === 'dia' && typeof v.plannedFor === 'string' && isValidDay(v.plannedFor) ? v.plannedFor : null,
   };
 }

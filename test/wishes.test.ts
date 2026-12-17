@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   addWish,
   categoriesInUse,
-  categorySuggestions,
+  categoryChoices,
+  categoryLabel,
+  cleanCategory,
+  groupByCategory,
   completeWish,
   deleteWish,
   formatMoney,
@@ -188,12 +191,32 @@ describe('subcategorias', () => {
     expect(categoriesInUse(save.wishes)).toEqual([]);
   });
 
-  it('sugestões: usadas primeiro, depois as padrão sem repetir', () => {
-    const save = addWish(newSave(), newWish({ id: 'a', title: 'X', size: 'media', category: 'Livros', now: 1 }));
-    const list = categorySuggestions(save.wishes);
-    expect(list[0]).toBe('Livros');
-    expect(list.filter((c) => c === 'Livros')).toHaveLength(1);
-    expect(list).toContain('Itens para casa');
+  it('fichas: Geral, as prontas e depois as criadas pela pessoa', () => {
+    const save = addWish(newSave(), newWish({ id: 'a', title: 'Bola', size: 'pequena', category: 'Esportes', now: 1 }));
+    expect(categoryChoices(save.wishes)).toEqual(['', 'Roupas', 'Casa', 'Jogos', 'Livros', 'Eletrônicos', 'Viagens', 'Experiências', 'Esportes']);
+    expect(categoryLabel('')).toBe('Geral');
+  });
+
+  it('"Geral" é o mesmo que sem categoria; "Itens para casa" antigo vira "Casa"', () => {
+    expect(cleanCategory('geral')).toBe('');
+    expect(cleanCategory('  ')).toBe('');
+    expect(cleanCategory('Itens para CASA')).toBe('Casa');
+    expect(cleanCategory('esportes')).toBe('Esportes');
+    expect(parseWish({ id: 'x', title: 'Sofá', size: 'grande', category: 'Itens para casa' })?.category).toBe('Casa');
+  });
+
+  it('agrupa em blocos: prontas na ordem, criadas depois, Geral no fim, só blocos com desejos', () => {
+    let save = newSave();
+    const add = (id: string, category: string) =>
+      (save = addWish(save, newWish({ id, title: id, size: 'media', category, now: save.wishes.length })));
+    add('a', '');
+    add('b', 'Livros');
+    add('c', 'Esportes');
+    add('d', 'Roupas');
+    add('e', 'livros');
+    const groups = groupByCategory(save.wishes);
+    expect(groups.map((g) => g.label)).toEqual(['Roupas', 'Livros', 'Esportes', 'Geral']);
+    expect(groups[1].wishes.map((w) => w.id)).toEqual(['b', 'e']);
   });
 
   it('trocar categoria e limite de tamanho', () => {

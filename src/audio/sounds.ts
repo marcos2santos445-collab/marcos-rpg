@@ -42,7 +42,7 @@ function seq(names: string[], start: number, step: number, base: Omit<Tone, 'at'
   return names.map((n, i) => ({ ...base, at: start + i * step, dur: base.dur ?? step, freq: note(n) }));
 }
 
-export const SOUND_IDS = ['golpe', 'magia', 'dano', 'defesa', 'cura', 'inimigoCai', 'vitoria', 'derrota'] as const;
+export const SOUND_IDS = ['golpe', 'magia', 'dano', 'defesa', 'cura', 'inimigoCai', 'vitoria', 'derrota', 'clique', 'voltar'] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
 export const SOUNDS: Record<SoundId, SoundDef> = {
@@ -116,6 +116,22 @@ export const SOUNDS: Record<SoundId, SoundDef> = {
       { wave: 'pulse', at: 0.78, dur: 0.7, freq: note('E4'), to: note('D#4'), vol: 0.35, duty: 0.5, env: 'hold' },
       ...seq(['D3', 'A2'], 0, 0.39, { wave: 'triangle', vol: 0.55, dur: 0.36 }),
       { wave: 'triangle', at: 0.78, dur: 0.7, freq: note('A2'), vol: 0.55, env: 'hold' },
+    ],
+  },
+  // Botões: curtos e baixos, para não cansar. Clique: dois bipes rápidos subindo.
+  clique: {
+    label: 'Clique de botão',
+    tones: [
+      { wave: 'pulse', at: 0, dur: 0.03, freq: note('A5'), vol: 0.3, duty: 0.25 },
+      { wave: 'pulse', at: 0.03, dur: 0.035, freq: note('E6'), vol: 0.25, duty: 0.25 },
+    ],
+  },
+  // Voltar: o mesmo bipe, descendo.
+  voltar: {
+    label: 'Voltar',
+    tones: [
+      { wave: 'pulse', at: 0, dur: 0.03, freq: note('E6'), vol: 0.25, duty: 0.25 },
+      { wave: 'pulse', at: 0.03, dur: 0.035, freq: note('A5'), vol: 0.3, duty: 0.25 },
     ],
   },
 };

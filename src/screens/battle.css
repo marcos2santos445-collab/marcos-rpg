@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 8px;
   min-height: 100dvh;
-  color: #ece8f7;
+  color: var(--text);
 }
 
 .bt img {
@@ -20,7 +20,7 @@
 
 .bt-panel {
   border: 8px solid transparent;
-  border-image: var(--bt-panel) 4 fill / 8px;
+  border-image: var(--bt-panel) 4 fill / 8px repeat;
   padding: 2px 6px;
 }
 
@@ -34,7 +34,7 @@
 .bt__eyebrow {
   margin: 0;
   font-size: 13px;
-  color: #a49cc4;
+  color: var(--muted);
 }
 
 .bt__title {
@@ -54,7 +54,7 @@
 .bt__round {
   font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
   font-size: 20px;
-  color: #f4c95d;
+  color: var(--gold);
   white-space: nowrap;
 }
 
@@ -72,10 +72,10 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px 2px 2px;
-  background: #2a2433;
-  border: 2px solid #3d3550;
+  background: var(--card);
+  border: 2px solid var(--raised);
   font-size: 13px;
-  color: #c9c2dc;
+  color: #d8c9a4;
 }
 
 .bt-chip__face {
@@ -89,7 +89,7 @@
 }
 
 .bt-chip.is-current {
-  border-color: #f4c95d;
+  border-color: var(--gold);
   color: #fff6cf;
 }
 
@@ -99,7 +99,7 @@
 }
 
 .bt__scene {
-  box-shadow: 0 0 0 3px #0b0818;
+  box-shadow: 0 0 0 3px var(--edge);
 }
 
 .bt__canvas {
@@ -116,7 +116,7 @@
   gap: 6px;
   flex-wrap: wrap;
   font-size: 14px;
-  color: #a49cc4;
+  color: var(--muted);
 }
 
 .bt__targets[hidden] {
@@ -129,21 +129,21 @@
   border-radius: 0;
   font: inherit;
   letter-spacing: normal;
-  color: #ece8f7;
-  background: #2a2433;
-  border: 2px solid #3d3550;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--raised);
   padding: 6px 10px;
   min-height: 36px;
   cursor: pointer;
 }
 
 .bt-target.is-on {
-  border-color: #f4c95d;
+  border-color: var(--gold);
   color: #fff6cf;
 }
 
 .bt-target:focus-visible {
-  outline: 2px solid #f4c95d;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -160,7 +160,7 @@
 .bt__level {
   font-family: system-ui, sans-serif;
   font-size: 12px;
-  color: #a49cc4;
+  color: var(--muted);
 }
 
 .bt-status {
@@ -203,7 +203,7 @@
 .bt__hint {
   margin: 0;
   min-height: 1.3em;
-  color: #f4c95d;
+  color: var(--gold);
   font-size: 14px;
 }
 
@@ -233,7 +233,7 @@
   min-height: 48px;
   padding: 0 10px;
   border: 8px solid transparent;
-  border-image: var(--bt-btn) 4 fill / 8px;
+  border-image: var(--bt-btn) 4 fill / 8px repeat;
   image-rendering: pixelated;
   color: #fff6cf;
   cursor: pointer;
@@ -254,12 +254,12 @@
 
 .bt-btn:disabled {
   border-image-source: var(--bt-btn-off);
-  color: #8f8698;
+  color: var(--dim);
   cursor: default;
 }
 
 .bt-btn:focus-visible {
-  outline: 2px solid #f4c95d;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -280,7 +280,7 @@
 }
 
 .bt-btn--skill:disabled small {
-  color: #8f8698;
+  color: var(--dim);
 }
 
 /* Próxima batalha: o nome da batalha vai embaixo, menor. */
@@ -310,12 +310,12 @@
 
 .bt-btn--quiet {
   border-image-source: var(--bt-btn-off);
-  color: #ece8f7;
+  color: var(--text);
 }
 
 .bt__log {
   font-size: 13px;
-  color: #a49cc4;
+  color: var(--muted);
   min-height: 76px;
 }
 
@@ -324,7 +324,7 @@
 }
 
 .bt__log p.is-new {
-  color: #ece8f7;
+  color: var(--text);
 }
 
 .bt__result {
@@ -334,7 +334,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(10, 8, 20, 0.8);
+  background: rgba(13, 11, 10, 0.8);
 }
 
 .bt__result[hidden] {
@@ -350,7 +350,7 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 24px 20px 32px;
-  background: linear-gradient(to bottom, rgba(10, 8, 20, 0.15) 0%, rgba(10, 8, 20, 0.55) 35%, rgba(10, 8, 20, 0.95) 62%);
+  background: linear-gradient(to bottom, rgba(13, 11, 10, 0.15) 0%, rgba(13, 11, 10, 0.55) 35%, rgba(13, 11, 10, 0.95) 62%);
   animation: bt-awaken-fade 0.8s ease-out both;
 }
 
@@ -375,7 +375,7 @@
 
 .bt-awaken__line {
   font-size: 16px;
-  color: #d9d3ea;
+  color: var(--text);
   font-style: italic;
 }
 
@@ -389,7 +389,7 @@
 
 .bt-awaken__note {
   font-size: 13px;
-  color: #a49cc4;
+  color: var(--muted);
 }
 
 .bt-awaken__go {
@@ -423,7 +423,7 @@
   font-family: var(--font-px, 'Jersey 10', system-ui, sans-serif);
   font-weight: 400;
   font-size: 40px;
-  color: #f4c95d;
+  color: var(--gold);
 }
 
 .bt-result--lose h2 {
@@ -443,14 +443,14 @@
 
 .bt-result__note {
   font-size: 12px;
-  color: #a49cc4;
+  color: var(--muted);
 }
 
 /* Dica na derrota: o caminho é a vida real. */
 .bt-result__tip {
   font-size: 13px;
-  color: #f4c95d;
-  border-top: 1px solid rgba(244, 201, 93, 0.25);
+  color: var(--gold);
+  border-top: 1px solid rgba(242, 200, 104, 0.25);
   padding-top: 8px;
 }
 

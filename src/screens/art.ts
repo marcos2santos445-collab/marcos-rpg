@@ -21,6 +21,8 @@ export const ICONS = {
   disk: icon('disk'),
   gift: icon('gift'),
   book: icon('book'),
+  hat: icon('hat'),
+  gear: icon('gear'),
 };
 
 /** Escapa texto digitado pelo jogador antes de colocar no HTML. */

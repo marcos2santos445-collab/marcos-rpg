@@ -40,7 +40,7 @@
   padding: 0 4px;
   font-size: 1.12rem;
   line-height: 1.55;
-  color: #d9d3ea;
+  color: var(--text);
   animation: cutscene-fade 1.2s ease-out both;
   animation-delay: 1.4s;
 }

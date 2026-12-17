@@ -31,7 +31,7 @@ export function mountShop(root: HTMLElement, storage: KeyValueStorage, nav: Shop
   root.innerHTML = `
     <main class="goals shop">
       <header class="focus__top">
-        <button type="button" class="link-btn" data-back>← Início</button>
+        <button type="button" class="link-btn" data-back>← Aventura</button>
         <span class="gold-pill" aria-label="Ouro">${ICONS.coin}<strong data-gold></strong></span>
       </header>
       <div>

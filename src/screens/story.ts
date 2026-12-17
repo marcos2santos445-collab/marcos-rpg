@@ -101,7 +101,7 @@ export function mountJournal(root: HTMLElement, storage: KeyValueStorage, nav: J
   root.innerHTML = `
     <main class="goals journal">
       <header class="focus__top">
-        <button type="button" class="link-btn" data-back>← Início</button>
+        <button type="button" class="link-btn" data-back>← Aventura</button>
       </header>
       <div>
         <h1 class="focus__title">Diário</h1>

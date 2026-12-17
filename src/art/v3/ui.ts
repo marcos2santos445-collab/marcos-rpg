@@ -15,7 +15,7 @@ import { c } from './palette';
 // ------------------------------------------------------------------ ícones
 
 /** Ícones 9×9 dos painéis (contorno escuro, luz no alto). */
-export type Ui3Icon = 'heart' | 'mana' | 'sword' | 'shield' | 'star' | 'coin' | 'tomato' | 'gift' | 'check' | 'scroll' | 'disk' | 'book' | 'sound' | 'mute';
+export type Ui3Icon = 'heart' | 'mana' | 'sword' | 'shield' | 'star' | 'coin' | 'tomato' | 'gift' | 'check' | 'scroll' | 'disk' | 'book' | 'sound' | 'mute' | 'hat' | 'gear';
 
 const ICON_ART: Record<Ui3Icon, { rows: string[]; colors: Record<string, string> }> = {
   heart: {
@@ -76,6 +76,16 @@ const ICON_ART: Record<Ui3Icon, { rows: string[]; colors: Record<string, string>
     rows: ['...o.....', '..oo...w.', 'ooaao...w', 'oaaao.w.w', 'oaaao.w.w', 'oaaao.w.w', 'ooaao...w', '..oo...w.', '...o.....'],
     colors: { o: c('ink', 1), a: c('trim', 2), w: c('sun', 1) },
   },
+  /** Chapéu de mago (aba do Mago). */
+  hat: {
+    rows: ['....oo...', '...oabo..', '...oabo..', '..oaabo..', '..oaaabo.', '.otttttto', 'oaaaaaaao', 'ooooooooo', '.........'],
+    colors: { o: c('ink', 1), a: c('robe', 3), b: c('robe', 5), t: c('trim', 2) },
+  },
+  /** Engrenagem de ferro (ajustes). */
+  gear: {
+    rows: ['...ooo...', '.ooobooo.', '.oaabaao.', 'ooaaoaaoo', 'obbo.obbo', 'ooaaoaaoo', '.oaaaaao.', '.ooobooo.', '...ooo...'],
+    colors: { o: c('ink', 1), a: c('stone', 5), b: c('stone', 7) },
+  },
   /** Alto-falante com um X vermelho (som desligado). */
   mute: {
     rows: ['...o.....', '..oo.....', 'ooaao....', 'oaaaor..r', 'oaaao.rr.', 'oaaao.rr.', 'ooaaor..r', '..oo.....', '...o.....'],
@@ -83,7 +93,7 @@ const ICON_ART: Record<Ui3Icon, { rows: string[]; colors: Record<string, string>
   },
 };
 
-export const UI3_ICONS: readonly Ui3Icon[] = ['heart', 'mana', 'sword', 'shield', 'star', 'coin', 'tomato', 'gift', 'check', 'scroll', 'disk', 'book', 'sound', 'mute'];
+export const UI3_ICONS: readonly Ui3Icon[] = ['heart', 'mana', 'sword', 'shield', 'star', 'coin', 'tomato', 'gift', 'check', 'scroll', 'disk', 'book', 'sound', 'mute', 'hat', 'gear'];
 
 export function ui3Icon(id: Ui3Icon): PixelCanvas {
   const { rows, colors } = ICON_ART[id];

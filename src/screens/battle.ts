@@ -37,10 +37,11 @@ import { getTechnique } from '../game/skills/techniques';
 import { levelFromTotalXp } from '../game/progression/xp';
 import { loadSave, recordVictory, type KeyValueStorage } from '../storage/save';
 import { toPngUrl } from '../art/v2/render';
-import { buttonFrame3, miniBar3, panelFrame3, status3Icon, ui3Icon, type Ui3Icon } from '../art/v3/ui';
+import { miniBar3, status3Icon, ui3Icon, type Ui3Icon } from '../art/v3/ui';
+import { buttonFrameTex3, panelFrameTex3 } from '../art/v3/textures';
 import { BattleScene } from './battleScene';
 import { battleSounds, type MageKind } from '../audio/battleSounds';
-import { playSound } from '../audio/player';
+import { playSound, stopMusic } from '../audio/player';
 import { soundToggleHtml, wireSoundToggle } from './soundToggle';
 import { ATTRIBUTE_LABELS, type Attributes } from '../core/balance';
 import './battle.css';
@@ -121,10 +122,11 @@ export function mountBattle(
     </main>`;
 
   const main = root.querySelector<HTMLElement>('.bt')!;
-  main.style.setProperty('--bt-panel', `url(${toPngUrl(panelFrame3())})`);
-  main.style.setProperty('--bt-btn', `url(${toPngUrl(buttonFrame3('up'))})`);
-  main.style.setProperty('--bt-btn-down', `url(${toPngUrl(buttonFrame3('down'))})`);
-  main.style.setProperty('--bt-btn-off', `url(${toPngUrl(buttonFrame3('off'))})`);
+  // Painéis e botões com veios de madeira (texturas de 17/12/2026; as molduras lisas continuam em ui.ts).
+  main.style.setProperty('--bt-panel', `url(${toPngUrl(panelFrameTex3())})`);
+  main.style.setProperty('--bt-btn', `url(${toPngUrl(buttonFrameTex3('up'))})`);
+  main.style.setProperty('--bt-btn-down', `url(${toPngUrl(buttonFrameTex3('down'))})`);
+  main.style.setProperty('--bt-btn-off', `url(${toPngUrl(buttonFrameTex3('off'))})`);
 
   const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const roundEl = q('[data-round]');
@@ -311,6 +313,8 @@ export function mountBattle(
     finished = true;
     const victory = state.outcome === 'victory';
     if (victory) scene.victory();
+    // A música da luta sai para a vinheta de vitória ou derrota entrar sozinha.
+    stopMusic(0.3);
     playSound(victory ? 'vitoria' : 'derrota', 0.25, storage);
     // Batalhas não pagam XP nem ouro: vencer só avança o mapa (15/12/2026).
     const first = victory && recordVictory(storage, def!.id).first;
@@ -349,7 +353,7 @@ export function mountBattle(
         <div class="bt-result__actions">
           ${victory ? '' : '<button type="button" class="bt-btn" data-retry>Tentar de novo</button>'}
           ${next ? `<button type="button" class="bt-btn bt-btn--next" data-next="${next.id}">Próxima batalha<small>${next.number} · ${next.title}</small></button>` : ''}
-          <button type="button" class="bt-btn${victory && !next ? '' : ' bt-btn--quiet'}" data-exit>Voltar ao início</button>
+          <button type="button" class="bt-btn${victory && !next ? '' : ' bt-btn--quiet'}" data-exit>Voltar ao Mago</button>
         </div>
       </div>`;
     resultEl.querySelector<HTMLButtonElement>('[data-retry], [data-next], [data-exit]')?.focus();

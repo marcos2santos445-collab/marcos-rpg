@@ -9,6 +9,7 @@ import { isShopSpellId, type SpellId } from '../game/skills/spells';
 import { isStoryId } from '../game/story/bosque';
 import { parseGoal, type Goal } from '../productivity/goals';
 import { parseWish, type Wish } from '../productivity/wishes';
+import { parseHabit, type Habit } from '../productivity/habits';
 import type { PomodoroSession } from '../productivity/pomodoro';
 
 export const SAVE_KEY = 'marcos.save';
@@ -17,9 +18,10 @@ export const SAVE_KEY = 'marcos.save';
  * v4: + objetivos e XP de objetivos por dia. v5: + técnicas compradas na loja.
  * v6: + lista de desejos. v7: + textos da história já lidos.
  * v8: + XP de objetivos de Ano e Vida por semana (teto semanal). v9: + magias compradas.
+ * v10: + hábitos e XP de hábitos por dia (17/12/2026). v11: + tarefas planejadas para outro dia.
  * Saves antigos são convertidos ao carregar.
  */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 11;
 /** Marca dos arquivos de backup, para não importar qualquer JSON por engano. */
 export const BACKUP_APP = 'marcos-rpg';
 
@@ -46,6 +48,10 @@ export interface SaveData {
   wishes: Wish[];
   /** Ids dos textos da história já lidos (capítulos e diário). */
   seenStory: string[];
+  /** Hábitos (todo dia ou dias escolhidos). */
+  habits: Habit[];
+  /** XP de hábitos recebido por dia, para o teto diário próprio. */
+  habitXpByDay: Record<string, number>;
 }
 
 /** O pedaço do localStorage que usamos — permite testar sem navegador. */
@@ -70,6 +76,8 @@ export function newSave(): SaveData {
     ownedSpells: [],
     wishes: [],
     seenStory: [],
+    habits: [],
+    habitXpByDay: {},
   };
 }
 
@@ -95,6 +103,10 @@ export function normalizeSave(parsed: Record<string, unknown>): SaveData {
     ownedSkills: Array.isArray(parsed.ownedSkills) ? [...new Set(parsed.ownedSkills.filter(isTechniqueId))] : [],
     ownedSpells: Array.isArray(parsed.ownedSpells) ? [...new Set(parsed.ownedSpells.filter(isShopSpellId))] : [],
     seenStory: Array.isArray(parsed.seenStory) ? [...new Set(parsed.seenStory.filter(isStoryId))] : [],
+    habits: Array.isArray(parsed.habits)
+      ? [...new Map(parsed.habits.map(parseHabit).filter((h): h is Habit => h !== null).map((h) => [h.id, h])).values()]
+      : [],
+    habitXpByDay: parseDays(parsed.habitXpByDay),
   };
 }
 

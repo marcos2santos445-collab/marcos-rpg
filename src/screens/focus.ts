@@ -30,26 +30,37 @@ const BASE_TITLE = 'MARCOS RPG';
 /** Para tocar o aviso sonoro é preciso um toque do usuário antes; guardamos o contexto aqui. */
 let audio: AudioContext | null = null;
 
-export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: FocusNav): void {
+/** Devolve a limpeza (relógio e avisos), para quando se troca de aba sem passar pelo "voltar". */
+export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: FocusNav): () => void {
   let tick: number | undefined;
   let arena: MiniScene | null = null;
 
   root.innerHTML = `
     <main class="focus">
       <header class="focus__top">
-        <button type="button" class="link-btn" data-back>← Início</button>
+        <button type="button" class="link-btn" data-back>← Mago</button>
         <span class="eyebrow">Foco</span>
       </header>
       <section class="focus__body" data-body></section>
     </main>`;
 
   const body = root.querySelector<HTMLElement>('[data-body]')!;
+  const main = root.querySelector<HTMLElement>('main')!;
 
-  function leave(): void {
+  function dispose(): void {
     window.clearInterval(tick);
     document.removeEventListener('visibilitychange', onVisibility);
     document.title = BASE_TITLE;
+  }
+
+  function leave(): void {
+    dispose();
     nav.onExit();
+  }
+
+  /** Com o Pomodoro rodando, a barra de abas some (só a volta fica). */
+  function setRunning(running: boolean): void {
+    main.classList.toggle('focus--running', running);
   }
 
   function onVisibility(): void {
@@ -63,6 +74,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
 
   function showChoose(): void {
     window.clearInterval(tick);
+    setRunning(false);
     document.title = BASE_TITLE;
     const save = loadSave(storage);
     const today = save.focusMinutesByDay[dayKey(Date.now())] ?? 0;
@@ -107,6 +119,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
     const save = loadSave(storage);
     const session = save.activePomodoro;
     if (!session) return showChoose();
+    setRunning(true);
     const next = nextBattle(save.completedBattles);
     const foeId = next?.enemies[0] ?? 'slime';
 
@@ -165,6 +178,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
 
   function showDone(reward: PomodoroReward, levelBefore: number, levelAfter: number): void {
     window.clearInterval(tick);
+    setRunning(false);
     document.title = BASE_TITLE;
     const gained = reward.xp > 0 || reward.gold > 0;
     body.innerHTML = `
@@ -185,7 +199,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
         ${levelAfter > levelBefore ? `<p class="done__level">Subiu para o nível ${levelAfter}!</p>` : ''}
         <div class="done__actions">
           <button type="button" class="btn btn--primary" data-again>Outro Pomodoro</button>
-          <button type="button" class="btn btn--ghost" data-home>Voltar ao início</button>
+          <button type="button" class="btn btn--ghost" data-home>Voltar ao Mago</button>
         </div>
       </div>`;
     body.querySelector('[data-again]')!.addEventListener('click', showChoose);
@@ -239,6 +253,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
 
   if (loadSave(storage).activePomodoro) showRunning();
   else showChoose();
+  return dispose;
 }
 
 function unlockAudio(): void {

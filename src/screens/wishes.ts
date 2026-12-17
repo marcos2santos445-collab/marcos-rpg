@@ -1,13 +1,17 @@
 /**
- * Tela Desejos: coisas que você quer conquistar, com subcategorias.
+ * Tela Desejos: coisas que você quer conquistar, em blocos por categoria (17/12/2026).
+ * Criar abre num cartão que sobe de baixo; a categoria é escolhida por fichas.
  * A lógica (recompensas, dinheiro, categorias) fica em productivity/wishes.ts.
  */
 import { levelFromTotalXp } from '../game/progression/xp';
 import {
   WISH_SIZES,
   addWish,
-  categoriesInUse,
-  categorySuggestions,
+  WISH_CATEGORIES,
+  categoryChoices,
+  categoryLabel,
+  cleanCategory,
+  groupByCategory,
   completeWish,
   deleteWish,
   formatMoney,
@@ -28,8 +32,10 @@ import { bigGoalXpThisWeek } from '../productivity/goals';
 import { loadSave, writeSave, type KeyValueStorage, type SaveData } from '../storage/save';
 import { ICONS, escapeHtml, starBurst } from './art';
 
-/** Filtro de categoria escolhido ('' = todas). Fica enquanto o app estiver aberto. */
-let currentFilter = '';
+/** Última categoria escolhida no cartão ('' = Geral). Fica enquanto o app estiver aberto. */
+let lastCategory = '';
+/** Blocos de categoria recolhidos. */
+const collapsedGroups = new Set<string>();
 let showDone = false;
 
 export interface WishesNav {
@@ -43,7 +49,7 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
   root.innerHTML = `
     <main class="goals wishes">
       <header class="focus__top">
-        <button type="button" class="link-btn" data-back>← Início</button>
+        <button type="button" class="link-btn" data-back>← Mago</button>
         <span class="gold-pill" aria-label="Ouro">${ICONS.coin}<strong data-gold></strong></span>
       </header>
       <div>
@@ -52,30 +58,57 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
       </div>
       <p class="goals__cap" data-cap></p>
 
-      <form class="card goal-form" data-form autocomplete="off">
+      <button type="button" class="btn btn--primary goals__new" data-new-wish>+ Novo desejo</button>
+
+      <section class="wish-groups" aria-label="Desejos" aria-live="polite" data-list></section>
+
+      <dialog class="sheet" aria-labelledby="wish-sheet-title" data-wish-sheet>
+       <div class="sheet__inner">
+        <div class="sheet__head">
+          <h2 id="wish-sheet-title" class="sheet__title">Novo desejo</h2>
+          <button type="button" class="link-btn" data-sheet-close>Fechar</button>
+        </div>
+      <form class="goal-form" data-form autocomplete="off">
         <label class="sr-only" for="wish-title">Novo desejo</label>
         <input id="wish-title" class="field" name="title" maxlength="${WISHES.maxTitleLength}"
                placeholder="Ex.: Celular novo" required />
         <div class="chips" role="radiogroup" aria-label="Tamanho da conquista" data-sizes></div>
         <p class="wish-form__hint" data-size-hint></p>
-        <div class="wish-form__row">
-          <label class="wish-form__field">
-            <span>Categoria</span>
-            <input class="field" name="category" list="wish-categories" maxlength="${WISHES.maxCategoryLength}"
-                   placeholder="Ex.: Jogos" />
-          </label>
-          <label class="wish-form__field">
-            <span>Preço <small>(opcional)</small></span>
-            <input class="field" name="price" inputmode="decimal" placeholder="R$ 0,00" />
-          </label>
+        <div class="wish-form__field">
+          <span id="wish-cat-label">Categoria</span>
+          <div class="cat-chips" role="radiogroup" aria-labelledby="wish-cat-label" data-form-cats></div>
         </div>
-        <datalist id="wish-categories" data-suggestions></datalist>
+        <label class="wish-form__field">
+          <span>Preço <small>(opcional)</small></span>
+          <input class="field" name="price" inputmode="decimal" placeholder="R$ 0,00" />
+        </label>
         <button type="submit" class="btn btn--primary">Adicionar desejo</button>
         <p class="goal-form__error" role="alert" data-error></p>
       </form>
+       </div>
+      </dialog>
 
-      <nav class="filters" aria-label="Filtrar por categoria" data-filters></nav>
-      <section class="goal-list" aria-label="Desejos" aria-live="polite" data-list></section>
+      <dialog class="sheet" aria-labelledby="wish-detail-title" data-detail-sheet>
+       <div class="sheet__inner">
+        <div class="sheet__head">
+          <h2 id="wish-detail-title" class="sheet__title wish-detail__title" data-detail-title></h2>
+          <button type="button" class="link-btn" data-sheet-close>Fechar</button>
+        </div>
+        <div class="wish-detail" data-detail-body></div>
+       </div>
+      </dialog>
+
+      <dialog class="sheet" aria-labelledby="cat-sheet-title" data-cat-sheet>
+       <div class="sheet__inner">
+        <div class="sheet__head">
+          <h2 id="cat-sheet-title" class="sheet__title">Mover para…</h2>
+          <button type="button" class="link-btn" data-sheet-close>Fechar</button>
+        </div>
+        <p class="entry-form__goal" data-cat-wish></p>
+        <div class="cat-chips" role="radiogroup" aria-label="Categoria" data-move-cats></div>
+       </div>
+      </dialog>
+
       <div class="toast" role="status" aria-live="polite" data-toast></div>
     </main>`;
 
@@ -83,9 +116,20 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
   const form = q<HTMLFormElement>('[data-form]');
   const sizesEl = q('[data-sizes]');
   const sizeHint = q('[data-size-hint]');
-  const suggestionsEl = q('[data-suggestions]');
   const errorEl = q('[data-error]');
-  const filtersEl = q('[data-filters]');
+  const wishSheet = q<HTMLDialogElement>('[data-wish-sheet]');
+  const catSheet = q<HTMLDialogElement>('[data-cat-sheet]');
+  const detailSheet = q<HTMLDialogElement>('[data-detail-sheet]');
+  const detailTitle = q('[data-detail-title]');
+  const detailBody = q('[data-detail-body]');
+  const formCats = q('[data-form-cats]');
+  const moveCats = q('[data-move-cats]');
+  const catWish = q('[data-cat-wish]');
+  /** Categoria marcada no cartão de novo desejo, e categorias criadas agora (ainda sem desejo). */
+  let formCategory = lastCategory;
+  const newCategories: string[] = [];
+  /** Desejo que está sendo movido de categoria. */
+  let movingId: string | null = null;
   const listEl = q('[data-list]');
   const goldEl = q('[data-gold]');
   const toast = q('[data-toast]');
@@ -120,94 +164,145 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
     sizeHint.textContent = `${current.hint} · ao conseguir: ${r.xp} XP e ${r.gold} ouro`;
   }
 
+  /** Fichas de categoria (Geral, prontas, criadas e "+ Nova"). */
+  function catChips(selected: string): string {
+    const all = [...categoryChoices(save.wishes)];
+    for (const c of newCategories) if (!all.includes(c)) all.push(c);
+    const hint = (c: string) => WISH_CATEGORIES.find((x) => x.name === c)?.hint;
+    return [
+      ...all.map((c) => {
+        const on = c === selected;
+        const h = hint(c);
+        return `<button type="button" role="radio" aria-checked="${on}" class="chip cat-chip${on ? ' is-on' : ''}"
+                  data-pick-cat="${escapeHtml(c)}">${escapeHtml(categoryLabel(c))}${h ? `<small>${h}</small>` : ''}</button>`;
+      }),
+      '<button type="button" class="chip cat-chip cat-chip--new" data-new-cat>+ Nova</button>',
+    ].join('');
+  }
+
+  /** Pergunta o nome de uma categoria nova; devolve o nome limpo ou null. */
+  function askNewCategory(): string | null {
+    const answer = window.prompt('Nome da categoria nova (ex.: Esportes, Beleza).');
+    if (answer === null || !answer.trim()) return null;
+    try {
+      const name = cleanCategory(answer, categoryChoices(save.wishes));
+      if (name && !newCategories.includes(name)) newCategories.push(name);
+      return name;
+    } catch (err) {
+      showToast((err as Error).message);
+      return null;
+    }
+  }
+
+  function openSheet(sheet: HTMLDialogElement): void {
+    sheet.showModal();
+    sheet.querySelector<HTMLInputElement>('input.field')?.focus();
+  }
+
+  function closeSheet(sheet: HTMLDialogElement): void {
+    if (sheet.open) sheet.close();
+  }
+
+  /** Linha compacta (17/12/2026): tocar abre os detalhes; o presente é o "Consegui!". */
   function wishItem(w: Wish): string {
     const title = escapeHtml(w.title);
     const sizeLabel = WISH_SIZES.find((s) => s.id === w.size)!.label;
     const r = wishReward(w.size);
-    const tag = `<button type="button" class="tag" data-cat="${w.id}" aria-label="Trocar categoria de “${title}”">${
-      w.category ? escapeHtml(w.category) : '+ categoria'
-    }</button>`;
-    const remove = `<button type="button" class="goal__del" data-del="${w.id}" aria-label="Apagar “${title}”">×</button>`;
-
     if (w.doneAt !== null) {
       return `
-        <article class="goal wish is-done">
-          <span class="wish__icon">${ICONS.gift}</span>
-          <div class="goal__body">
-            <p class="goal__title">${title}</p>
-            <p class="goal__meta">Conquistado em ${new Date(w.doneAt).toLocaleDateString('pt-BR')} · +${w.paid?.xp ?? 0} XP</p>
-            <div class="wish__tags">${tag}<button type="button" class="link-btn wish__undo" data-undo="${w.id}">Desfazer</button></div>
-          </div>
-          ${remove}
+        <article class="wish-row is-done">
+          <button type="button" class="wish-row__main" data-open="${w.id}" aria-label="Detalhes de “${title}”">
+            <span class="wish-row__title">${title}</span>
+            <span class="wish-row__meta">${escapeHtml(categoryLabel(w.category))} · ${new Date(w.doneAt).toLocaleDateString('pt-BR')} · +${w.paid?.xp ?? 0} XP</span>
+          </button>
+          <span class="wish-row__icon">${ICONS.gift}</span>
         </article>`;
     }
-
     const pct = savedPercent(w);
-    const money =
-      pct === null
-        ? `<button type="button" class="link-btn wish__money" data-price="${w.id}">+ preço</button>`
-        : `
-          <div class="goal__track wish__track" role="progressbar" aria-label="Guardado para “${title}”"
-               aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
-            <div class="goal__fill" style="transform:scaleX(${pct / 100})"></div>
-          </div>
-          <p class="wish__saved">${formatMoney(w.savedCents)} de
-            <button type="button" class="link-btn wish__price" data-price="${w.id}"
-                    aria-label="Mudar preço">${formatMoney(w.priceCents!)}</button> · ${pct}%</p>`;
+    const money = pct === null ? '' : ` · ${formatMoney(w.savedCents)} de ${formatMoney(w.priceCents!)}`;
     return `
-      <article class="goal wish">
-        <div class="goal__body">
-          <p class="goal__title">${title}</p>
-          <p class="goal__meta">${sizeLabel} · ${r.xp} XP · ${r.gold} ouro</p>
-          <div class="wish__tags">${tag}</div>
-          ${money}
-          <div class="wish__actions">
-            ${pct === null ? '' : `<button type="button" class="btn btn--secondary" data-saved="${w.id}">Guardei…</button>`}
-            <button type="button" class="btn btn--gold" data-done="${w.id}">${ICONS.gift} Consegui!</button>
-          </div>
-        </div>
-        ${remove}
+      <article class="wish-row">
+        <button type="button" class="wish-row__main" data-open="${w.id}" aria-label="Detalhes de “${title}”">
+          <span class="wish-row__title">${title}</span>
+          <span class="wish-row__meta">${sizeLabel} · ${r.xp} XP${money}</span>
+          ${pct === null ? '' : `<span class="wish-row__bar"><span style="transform:scaleX(${pct / 100})"></span></span>`}
+        </button>
+        <button type="button" class="btn btn--gold wish-row__done" data-done="${w.id}" aria-label="Consegui “${title}”!">${ICONS.gift}</button>
       </article>`;
+  }
+
+  /** Cartão de detalhes: dinheiro, categoria e as ações que antes ficavam na linha. */
+  function openDetail(w: Wish): void {
+    const sizeLabel = WISH_SIZES.find((s) => s.id === w.size)!.label;
+    const r = wishReward(w.size);
+    const pct = savedPercent(w);
+    detailTitle.textContent = w.title;
+    const done = w.doneAt !== null;
+    detailBody.innerHTML = `
+      <p class="goal__meta">${
+        done
+          ? `Conquistado em ${new Date(w.doneAt!).toLocaleDateString('pt-BR')} · +${w.paid?.xp ?? 0} XP · +${w.paid?.gold ?? 0} ouro`
+          : `${sizeLabel} · ao conseguir: ${r.xp} XP e ${r.gold} ouro`
+      }</p>
+      <p class="wish-detail__line">Categoria:
+        <button type="button" class="tag" data-cat="${w.id}">${escapeHtml(categoryLabel(w.category))}</button></p>
+      ${
+        done
+          ? ''
+          : pct === null
+            ? `<p class="wish-detail__line">Sem preço. <button type="button" class="link-btn wish__money" data-price="${w.id}">+ preço</button></p>`
+            : `<div class="goal__track wish__track" role="progressbar" aria-label="Guardado"
+                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+                 <div class="goal__fill" style="transform:scaleX(${pct / 100})"></div>
+               </div>
+               <p class="wish__saved">${formatMoney(w.savedCents)} de
+                 <button type="button" class="link-btn wish__price" data-price="${w.id}" aria-label="Mudar preço">${formatMoney(w.priceCents!)}</button> · ${pct}%</p>`
+      }
+      <div class="wish__actions">
+        ${
+          done
+            ? `<button type="button" class="btn btn--secondary" data-undo="${w.id}">Desfazer</button>`
+            : `${pct === null ? '' : `<button type="button" class="btn btn--secondary" data-saved="${w.id}">Guardei…</button>`}
+               <button type="button" class="btn btn--gold" data-done="${w.id}">${ICONS.gift} Consegui!</button>`
+        }
+      </div>
+      <button type="button" class="link-btn wish-detail__del" data-del="${w.id}">Apagar desejo</button>`;
+    if (!detailSheet.open) detailSheet.showModal();
   }
 
   function render(): void {
     goldEl.textContent = save.gold.toLocaleString('pt-BR');
     q('[data-cap]').textContent = `XP de Ano, Vida e Desejos nesta semana: ${bigGoalXpThisWeek(save, Date.now())} / ${GOALS.weeklyXpCap}`;
-    suggestionsEl.innerHTML = categorySuggestions(save.wishes)
-      .map((c) => `<option value="${escapeHtml(c)}"></option>`)
-      .join('');
+    formCats.innerHTML = catChips(formCategory);
 
-    const categories = categoriesInUse(save.wishes);
-    if (currentFilter && !categories.includes(currentFilter)) currentFilter = '';
     const { pending, done } = splitWishes(save.wishes);
-    const count = (c: string) => pending.filter((w) => w.category === c).length;
-    filtersEl.hidden = categories.length === 0;
-    filtersEl.innerHTML = [
-      `<button type="button" class="tab${currentFilter ? '' : ' is-on'}" data-filter="" aria-pressed="${!currentFilter}">Todas</button>`,
-      ...categories.map(
-        (c) => `<button type="button" class="tab${c === currentFilter ? ' is-on' : ''}" data-filter="${escapeHtml(c)}"
-                   aria-pressed="${c === currentFilter}">${escapeHtml(c)} <small>${count(c)}</small></button>`,
-      ),
-    ].join('');
-
-    filtersEl.querySelector('.tab.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-
-    const match = (w: Wish) => !currentFilter || w.category === currentFilter;
-    const shownPending = pending.filter(match);
-    const shownDone = done.filter(match);
+    const groups = groupByCategory(pending);
     listEl.innerHTML = `
       ${
-        shownPending.length
-          ? shownPending.map(wishItem).join('')
+        groups.length
+          ? groups
+              .map((g) => {
+                const closed = collapsedGroups.has(g.category);
+                const hint = WISH_CATEGORIES.find((c) => c.name === g.category)?.hint;
+                return `
+            <section class="wish-group" aria-label="${escapeHtml(g.label)}">
+              <button type="button" class="wish-group__head" data-group="${escapeHtml(g.category)}" aria-expanded="${!closed}">
+                <span class="wish-group__name">${escapeHtml(g.label)}${hint ? ` <small>${hint}</small>` : ''}</span>
+                <span class="wish-group__count">${g.wishes.length} ${closed ? '▸' : '▾'}</span>
+              </button>
+              ${closed ? '' : `<div class="goal-list">${g.wishes.map(wishItem).join('')}</div>`}
+            </section>`;
+              })
+              .join('')
           : `<div class="goal-empty">${ICONS.gift}<p>${
-              save.wishes.length ? 'Nada pendente aqui.' : 'O que você quer conquistar? Um celular novo, um livro, uma viagem…'
+              save.wishes.length ? 'Nada pendente. Que tal um desejo novo?' : 'O que você quer conquistar? Um celular novo, um livro, uma viagem…'
             }</p></div>`
       }
       ${
-        shownDone.length
+        done.length
           ? `<button type="button" class="link-btn wish__done-toggle" data-show-done aria-expanded="${showDone}">
-               ${showDone ? '▾' : '▸'} Conquistados (${shownDone.length})</button>
-             ${showDone ? shownDone.map(wishItem).join('') : ''}`
+               ${showDone ? '▾' : '▸'} Conquistados (${done.length})</button>
+             ${showDone ? `<div class="goal-list">${done.map(wishItem).join('')}</div>` : ''}`
           : ''
       }`;
   }
@@ -229,35 +324,101 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
         id: makeId(),
         title: field('title').value,
         size,
-        category: field('category').value || currentFilter,
+        category: formCategory,
         priceCents: parseMoney(field('price').value),
         now: Date.now(),
       });
       errorEl.textContent = '';
       field('title').value = '';
       field('price').value = '';
+      lastCategory = formCategory;
+      closeSheet(wishSheet);
       commit(addWish(loadSave(storage), wish));
-      field('category').value = currentFilter; // fica a categoria do filtro aberto (ou vazio)
-      showToast('Desejo adicionado.');
-      field('title').focus();
+      showToast(`Desejo adicionado em ${categoryLabel(wish.category)}.`);
     } catch (err) {
       errorEl.textContent = (err as Error).message;
     }
   });
 
-  filtersEl.addEventListener('click', (event) => {
-    const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-filter]');
-    if (!btn) return;
-    currentFilter = btn.dataset.filter ?? '';
-    render();
+  q('[data-new-wish]').addEventListener('click', () => {
+    errorEl.textContent = '';
+    formCategory = lastCategory;
+    formCats.innerHTML = catChips(formCategory);
+    openSheet(wishSheet);
   });
 
-  listEl.addEventListener('click', (event) => {
+  formCats.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
+    const pick = target.closest<HTMLElement>('[data-pick-cat]');
+    if (pick) formCategory = pick.dataset.pickCat ?? '';
+    else if (target.closest('[data-new-cat]')) {
+      const name = askNewCategory();
+      if (name === null) return;
+      formCategory = name;
+    } else return;
+    formCats.innerHTML = catChips(formCategory);
+  });
+
+  moveCats.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    let category: string | null = null;
+    const pick = target.closest<HTMLElement>('[data-pick-cat]');
+    if (pick) category = pick.dataset.pickCat ?? '';
+    else if (target.closest('[data-new-cat]')) category = askNewCategory();
+    if (category === null || !movingId) return;
+    const current = loadSave(storage);
+    const wish = current.wishes.find((w) => w.id === movingId);
+    closeSheet(catSheet);
+    if (!wish || wish.category === category) return;
+    commit(setCategory(current, wish.id, category));
+    showToast(`Movido para ${categoryLabel(category)}.`);
+  });
+
+  for (const sheet of [wishSheet, catSheet]) {
+    // Tocar fora do cartão (no fundo escuro) fecha.
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet || (event.target as HTMLElement).closest('[data-sheet-close]')) closeSheet(sheet);
+    });
+  }
+
+  listEl.addEventListener('click', (event) => handleAction(event.target as HTMLElement));
+
+  detailSheet.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target === detailSheet || target.closest('[data-sheet-close]')) return closeSheet(detailSheet);
+    const id = target.closest<HTMLElement>('[data-done],[data-undo],[data-saved],[data-price],[data-cat],[data-del]');
+    if (!id) return;
+    // Dinheiro: atualiza e continua nos detalhes; o resto fecha o cartão antes.
+    const staysOpen = id.hasAttribute('data-saved') || id.hasAttribute('data-price');
+    if (!staysOpen) closeSheet(detailSheet);
+    handleAction(target);
+    if (staysOpen) {
+      const w = save.wishes.find((x) => x.id === (id.dataset.saved ?? id.dataset.price));
+      if (w) openDetail(w);
+    }
+  });
+
+  function handleAction(target: HTMLElement): void {
     const now = Date.now();
     save = loadSave(storage);
     const pick = (attr: string) => target.closest<HTMLElement>(`[${attr}]`)?.getAttribute(attr) ?? null;
     const wishOf = (id: string | null) => save.wishes.find((w) => w.id === id);
+
+    const openId = pick('data-open');
+    if (openId) {
+      const wish = wishOf(openId);
+      if (wish) openDetail(wish);
+      return;
+    }
+
+    const group = target.closest<HTMLElement>('[data-group]');
+    if (group) {
+      const c = group.dataset.group ?? '';
+      if (collapsedGroups.has(c)) collapsedGroups.delete(c);
+      else collapsedGroups.add(c);
+      render();
+      return;
+    }
 
     if (target.closest('[data-show-done]')) {
       showDone = !showDone;
@@ -316,10 +477,10 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
       if (catId) {
         const wish = wishOf(catId);
         if (!wish) return;
-        const hint = categorySuggestions(save.wishes).slice(0, 6).join(', ');
-        const answer = window.prompt(`Categoria (ex.: ${hint}). Vazio = sem categoria.`, wish.category);
-        if (answer === null) return;
-        commit(setCategory(save, catId, answer));
+        movingId = wish.id;
+        catWish.textContent = wish.title;
+        moveCats.innerHTML = catChips(wish.category);
+        catSheet.showModal();
         return;
       }
     } catch (err) {
@@ -335,7 +496,7 @@ export function mountWishes(root: HTMLElement, storage: KeyValueStorage, nav: Wi
       commit(deleteWish(save, delId));
       showToast('Desejo apagado.');
     }
-  });
+  }
 
   function celebrate(): void {
     const burst = document.createElement('div');

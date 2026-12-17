@@ -4,6 +4,9 @@ import { mountBattle } from './screens/battle';
 import { mountFocus } from './screens/focus';
 import { mountGoals } from './screens/goals';
 import { mountHub } from './screens/hub';
+import { mountAdventure } from './screens/adventure';
+import { mountSettings } from './screens/settings';
+import { clearTabBar, mountTabBar, type TabId } from './screens/tabBar';
 import { mountShop } from './screens/shop';
 import { mountWishes } from './screens/wishes';
 import { mountJournal, mountStory } from './screens/story';
@@ -14,11 +17,33 @@ import { CAMPAIGN, campaignNumber, findBattle, isUnlocked } from './game/combat/
 import { chaptersAfterVictories, chaptersBeforeBattle, needsLetterCutscene, needsOutfitScene, pendingDiary } from './game/story/bosque';
 import { levelFromTotalXp } from './game/progression/xp';
 import { loadSave } from './storage/save';
+import { BATTLE_THEME, HUB_THEME } from './audio/music';
+import { playMusic, stopMusic } from './audio/player';
+import { installButtonSounds } from './screens/buttonSounds';
+import { applyTextures } from './screens/textures';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Elemento #app não encontrado');
 const app = root;
 const storage = window.localStorage;
+installButtonSounds(storage);
+applyTextures();
+
+/** Limpeza da tela atual (o relógio do Foco), feita antes de montar outra. */
+let leaveScreen: (() => void) | null = null;
+
+/** Toda troca de tela passa por aqui: limpa a anterior, monta a nova e põe (ou tira) a barra de abas. */
+function show(mount: () => void | (() => void), tab?: TabId): void {
+  leaveScreen?.();
+  leaveScreen = mount() ?? null;
+  if (tab) mountTabBar(app, tab, openTab);
+  else clearTabBar(app);
+  window.scrollTo(0, 0);
+}
+
+function openTab(tab: TabId): void {
+  ({ mago: showHub, foco: showFocus, objetivos: showGoals, desejos: showWishes, aventura: showAdventure })[tab]();
+}
 
 function showHub(): void {
   // Capítulo que fecha uma batalha vencida (ex.: o epílogo depois do Rei) aparece antes do início;
@@ -28,20 +53,21 @@ function showHub(): void {
   const after = chaptersAfterVictories(won, save.seenStory);
   const outfitScene = needsOutfitScene(mageOutfit(save.completedBattles), save.seenStory);
   if (after.length) {
-    mountStory(app, storage, after, { finalLabel: outfitScene ? 'Continuar' : 'Voltar ao início', onDone: showHub });
-    window.scrollTo(0, 0);
+    show(() => mountStory(app, storage, after, { finalLabel: outfitScene ? 'Continuar' : 'Voltar ao Mago', onDone: showHub }));
     return;
   }
   if (outfitScene) return showOutfitScene(showHub, 'Continuar');
-  mountHub(app, storage, {
-    onFight: showBattle,
-    onFocus: showFocus,
-    onGoals: showGoals,
-    onShop: showShop,
-    onWishes: showWishes,
-    onJournal: showJournal,
-  });
-  window.scrollTo(0, 0);
+  playMusic(HUB_THEME, storage);
+  show(() => mountHub(app, storage, { onFight: showBattle, onSettings: showSettings }), 'mago');
+}
+
+function showAdventure(): void {
+  playMusic(HUB_THEME, storage);
+  show(() => mountAdventure(app, storage, { onFight: showBattle, onShop: showShop, onJournal: showJournal }), 'aventura');
+}
+
+function showSettings(): void {
+  show(() => mountSettings(app, storage, { onExit: showHub }));
 }
 
 function showBattle(battleId: string): void {
@@ -56,68 +82,62 @@ function showBattle(battleId: string): void {
   // A cena da roupa nova vem logo depois do epílogo que a precede, e só então o resto.
   if (needsOutfitScene(mageOutfit(save.completedBattles), save.seenStory)) {
     if (after.length) {
-      mountStory(app, storage, after, { finalLabel: 'Continuar', onDone: () => showBattle(battleId) });
-      window.scrollTo(0, 0);
+      show(() => mountStory(app, storage, after, { finalLabel: 'Continuar', onDone: () => showBattle(battleId) }));
       return;
     }
     return showOutfitScene(() => showBattle(battleId), 'Continuar');
   }
   const before = [...after, ...chaptersBeforeBattle(campaignNumber(def), save.seenStory)];
   const fight = () => {
-    mountBattle(app, storage, battleId, { onExit: showHub, onNext: showBattle });
-    window.scrollTo(0, 0);
+    playMusic(BATTLE_THEME, storage);
+    show(() => mountBattle(app, storage, battleId, { onExit: showHub, onNext: showBattle }));
   };
-  if (before.length) {
-    mountStory(app, storage, before, { finalLabel: 'Para a batalha', onDone: fight });
-    window.scrollTo(0, 0);
-  } else fight();
+  if (before.length) show(() => mountStory(app, storage, before, { finalLabel: 'Para a batalha', onDone: fight }));
+  else fight();
 }
 
 function showJournal(): void {
   const save = loadSave(storage);
   const fresh = pendingDiary(levelFromTotalXp(save.totalXp).level, save.seenStory, save.completedBattles);
   const journal = () => {
-    mountJournal(app, storage, {
-      onExit: showHub,
-      onReplayLetter: () => showLetter(showJournal, 'Voltar ao diário'),
-      onReplayOutfit: () => showOutfitScene(showJournal, 'Voltar ao diário'),
-    });
-    window.scrollTo(0, 0);
+    show(() =>
+      mountJournal(app, storage, {
+        onExit: showAdventure,
+        onReplayLetter: () => showLetter(showJournal, 'Voltar ao diário'),
+        onReplayOutfit: () => showOutfitScene(showJournal, 'Voltar ao diário'),
+      }),
+    );
   };
-  if (fresh.length) {
-    mountStory(app, storage, fresh, { finalLabel: 'Fechar', onDone: journal });
-    window.scrollTo(0, 0);
-  } else journal();
+  if (fresh.length) show(() => mountStory(app, storage, fresh, { finalLabel: 'Fechar', onDone: journal }));
+  else journal();
 }
 
 function showFocus(): void {
-  mountFocus(app, storage, { onExit: showHub });
-  window.scrollTo(0, 0);
+  // Foco sem música, por enquanto (pode distrair): decisão provisória de 17/12/2026.
+  stopMusic();
+  show(() => mountFocus(app, storage, { onExit: showHub }), 'foco');
 }
 
 function showGoals(): void {
-  mountGoals(app, storage, { onExit: showHub });
-  window.scrollTo(0, 0);
+  playMusic(HUB_THEME, storage);
+  show(() => mountGoals(app, storage, { onExit: showHub }), 'objetivos');
 }
 
 function showShop(): void {
-  mountShop(app, storage, { onExit: showHub });
-  window.scrollTo(0, 0);
+  show(() => mountShop(app, storage, { onExit: showAdventure }));
 }
 
 function showWishes(): void {
-  mountWishes(app, storage, { onExit: showHub });
-  window.scrollTo(0, 0);
+  playMusic(HUB_THEME, storage);
+  show(() => mountWishes(app, storage, { onExit: showHub }), 'desejos');
 }
 
 function showLetter(then: () => void, finalLabel: string): void {
-  mountLetterCutscene(app, storage, { finalLabel, onDone: then });
-  window.scrollTo(0, 0);
+  show(() => mountLetterCutscene(app, storage, { finalLabel, onDone: then }));
 }
 
 function showOutfitScene(then: () => void, finalLabel: string): void {
-  mountOutfitCutscene(app, storage, { finalLabel, onDone: then });
-  window.scrollTo(0, 0);
+  show(() => mountOutfitCutscene(app, storage, { finalLabel, onDone: then }));
 }
 
 // Se havia um Pomodoro em andamento (ou que terminou com o app fechado), volta direto para ele.

@@ -23,7 +23,7 @@ function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage {
 }
 
 const full: SaveData = {
-  version: 9,
+  version: 11,
   totalXp: 730,
   gold: 40,
   completedBattles: ['bosque-01'],
@@ -46,6 +46,21 @@ const full: SaveData = {
       ],
       doneAt: null,
       paid: null,
+      plannedFor: null,
+    },
+    {
+      id: 'g2',
+      horizon: 'dia',
+      title: 'Ir ao banco',
+      difficulty: 'simples',
+      createdAt: 4,
+      target: null,
+      count: 0,
+      milestonesPaid: [],
+      entries: [],
+      doneAt: null,
+      paid: null,
+      plannedFor: '2026-12-15',
     },
   ],
   goalXpByDay: { '2026-12-14': 30 },
@@ -66,6 +81,16 @@ const full: SaveData = {
     },
   ],
   seenStory: ['prologo', 'orla'],
+  habits: [
+    {
+      id: 'h1',
+      title: 'Ler 10 páginas',
+      createdAt: 6,
+      days: [1, 3, 5],
+      log: [{ day: '2026-12-14', xp: 20, gold: 50 }],
+    },
+  ],
+  habitXpByDay: { '2026-12-14': 20 },
 };
 
 describe('backup em arquivo', () => {
@@ -171,5 +196,32 @@ describe('recordVictory', () => {
     expect(first.first).toBe(true);
     expect(again.first).toBe(false);
     expect(loadSave(storage)).toMatchObject({ totalXp: 300, gold: 50 });
+  });
+});
+
+describe('hábitos no save (v10)', () => {
+  it('save antigo (v9) abre sem hábitos', () => {
+    const storage = memoryStorage({ [SAVE_KEY]: '{"version":9,"totalXp":50}' });
+    const save = loadSave(storage);
+    expect(save.version).toBe(11);
+    expect(save.habits).toEqual([]);
+    expect(save.habitXpByDay).toEqual({});
+  });
+
+  it('hábitos estragados são descartados; dias repetidos e inválidos são limpos', () => {
+    const storage = memoryStorage({
+      [SAVE_KEY]: JSON.stringify({
+        habits: [
+          { id: 'a', title: 'Correr', days: [5, 1, 1, 9], log: [{ day: '2026-12-14', xp: 20, gold: 50 }, { day: '2026-12-14', xp: 5, gold: 5 }, { day: 'ontem' }] },
+          { id: 'b', title: '', days: [1] },
+          { id: 'c', title: 'Sem dias', days: [] },
+          'lixo',
+        ],
+      }),
+    });
+    const habits = loadSave(storage).habits;
+    expect(habits.map((h) => h.id)).toEqual(['a']);
+    expect(habits[0].days).toEqual([1, 5]);
+    expect(habits[0].log).toEqual([{ day: '2026-12-14', xp: 20, gold: 50 }]);
   });
 });

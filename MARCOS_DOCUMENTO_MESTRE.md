@@ -281,7 +281,37 @@ tarefas e hábitos.
 
 -   Hábitos devem recompensar mais nos primeiros dias e reduzir
     gradualmente a recompensa conforme se consolidam.
--   Fórmula e critérios ainda não definidos.
+-   **Hábitos --- DECIDIDOS e feitos em 17/12/2026:**
+    -   Ficam na aba Objetivos, separados dos objetivos por um
+        **seletor no topo: Hábitos | Objetivos** (mudado no mesmo dia; na
+        primeira versão ficavam no topo do Hoje). Em Hábitos: o XP de
+        hábitos do dia, "+ Novo hábito", os de **Hoje** ("N de M") e os de
+        **Outros dias**. Em Objetivos: as abas Hoje, Semana, Mês, Ano e Vida,
+        como antes.
+    -   **Criar abre num cartão que sobe de baixo** (com o fundo
+        escurecido), tanto o hábito quanto o objetivo ("+ Novo objetivo para
+        hoje", "da semana"…). Fecha com "Fechar", "Cancelar", tocando fora ou
+        com Esc. A tela fica só com as listas.
+    -   Cada hábito vale **todo dia** ou em **dias escolhidos** (ex.: seg,
+        qua e sex). Nos outros dias ele não aparece entre os de hoje (fica
+        em "Outros dias", só para ver e apagar) e não conta como falha.
+    -   Marca-se uma vez por dia. **Recompensa pelas vezes feitas, não
+        pela sequência:** as 21 primeiras vezes pagam 20 XP e 50 de ouro;
+        depois cai em linha reta até 30% (6 XP e 15 de ouro) na 66.ª vez
+        (média de dias para um hábito se firmar, segundo estudos) e fica
+        nesse piso para sempre. Falhar um dia não zera nada.
+    -   A **sequência** (dias de hábito seguidos) aparece só como
+        informação, sem bônus. Hoje ainda não feito não quebra a sequência;
+        dias fora da escolha são pulados.
+    -   **Teto diário próprio: 100 XP de hábitos por dia** (5 hábitos
+        novos), separado do teto dos objetivos; ouro cortado na mesma
+        proporção. **Número provisório**, escolhido por mim para não dar
+        para farmar criando dezenas de hábitos; ajustável em
+        `HABITS` (`src/core/balance.ts`).
+    -   Desmarcar no mesmo dia devolve o XP, o ouro e o espaço no teto.
+        Apagar não retira o que já foi recebido.
+    -   Save v10 (`habits` e `habitXpByDay`); saves antigos abrem sem
+        hábitos. Lógica em `src/productivity/habits.ts`.
 -   Metas pessoais permanentes devem continuar após a campanha (ex.: ler
     1.000 livros).
 
@@ -289,6 +319,19 @@ tarefas e hábitos.
 
 -   Uma tela "Objetivos" com cinco abas: Hoje, Semana, Mês, Ano e Vida.
     As tarefas são os objetivos de Hoje.
+-   Planejar e histórico (decidido em 17/12/2026): na aba Hoje, setas
+    ‹ › andam de dia em dia ("Ontem", "Hoje", "Amanhã" ou a data); tocar
+    no nome do dia volta para hoje, e a tela sempre abre em hoje.
+    -   Dias à frente: "+ Nova tarefa para amanhã" (ou para a data)
+        planeja a tarefa. Ela **só pode ser marcada no dia dela**
+        (caixinha apagada); "Trazer para hoje" adianta. Quando o dia
+        chega, ela entra em Hoje sozinha. Só tarefas (Dia) têm plano.
+    -   Dias passados: histórico, só para ver --- o que foi concluído
+        naquele dia, com a hora e a recompensa, e o XP de objetivos do
+        dia. Nada é apagado: as concluídas somem de Hoje quando o dia
+        vira, mas ficam guardadas e aparecem no dia em que foram feitas.
+    -   Pendentes de dias anteriores continuam em Hoje com "desde 15/12".
+    -   Save v11: campo `plannedFor` (AAAA-MM-DD ou vazio) nos objetivos.
 -   Recompensa pela dificuldade escolhida: Simples 10 XP/30 ouro, Média
     20/75, Difícil 40/150 e o novo nível Épico 100/400 (para metas
     grandes de ano e vida).
@@ -325,8 +368,8 @@ tarefas e hábitos.
 -   Pendentes continuam aparecendo; concluídos somem quando o período
     vira (dia, semana de segunda a domingo, mês, ano). Na aba Vida ficam
     sempre.
--   Ainda em aberto: hábitos com recompensa decrescente (item 8 da
-    seção 13).
+-   Hábitos com recompensa decrescente: decididos em 17/12/2026 (ver
+    "Hábitos e objetivos permanentes").
 
 ### Lista de desejos --- DECIDIDA em 14/12/2026
 
@@ -341,12 +384,26 @@ tarefas e hábitos.
 -   Preço opcional e "Guardei…" (quanto já foi juntado), com barra e
     percentual. Guardar dinheiro não dá XP. Valores em reais, guardados
     em centavos.
--   Subcategorias (pedido de 14/12/2026): cada desejo pode ter uma
-    categoria. Sugestões prontas (Jogos, Livros, Itens para casa,
-    Eletrônicos, Roupas, Viagens, Experiências) e a pessoa pode criar
-    outras digitando; grafias parecidas (acentos/maiúsculas) viram a
-    mesma. Botões no topo filtram por categoria, com a contagem de
-    pendentes.
+-   Categorias --- refeitas em 17/12/2026 (antes era texto livre com
+    sugestões e filtros no topo): a categoria é **escolhida por fichas**.
+    Prontas: Roupas, Casa (móveis e utensílios), Jogos, Livros,
+    Eletrônicos, Viagens e Experiências, mais **Geral** (quem não tem
+    categoria; é a escolha inicial). "+ Nova" cria outra pelo nome
+    (começa com maiúscula; grafias parecidas viram a mesma). O antigo
+    "Itens para casa" virou "Casa" sozinho, nos saves existentes.
+-   A lista mostra os pendentes em **blocos por categoria** (ordem das
+    fichas, as criadas depois e Geral no fim; só blocos com desejos),
+    cada um com a contagem e recolhível com um toque.
+-   Cada desejo é uma **linha compacta** (mudado no mesmo dia, porque o
+    cartão grande ocupava espaço demais): nome, tamanho, XP, quanto foi
+    guardado de quanto e uma barrinha fina; à direita, o botão do presente
+    é o "Consegui!". Tocar na linha abre o **cartão de detalhes**:
+    recompensa, categoria (toque para "Mover para…"), barra e preço,
+    "Guardei…", "Consegui!", "Desfazer" (nos conquistados) e "Apagar
+    desejo".
+-   "+ Novo desejo" abre o cartão que sobe de baixo (o mesmo dos
+    Objetivos), com nome, tamanho, categoria e preço; ele lembra a última
+    categoria usada enquanto o app está aberto.
 -   Conquistados ficam numa seção recolhível, com a data da conquista.
 
 ## 7. Ouro, magias e aparência
@@ -705,6 +762,32 @@ assets ou interface protegidos. - Telas simples e legíveis. - Hub com
 personagem/ambiente animados. - Combate deve mostrar claramente ordem
 dos turnos, vida, mana, efeitos e ações disponíveis.
 
+### Navegação por abas --- ESCOLHIDA em 17/12/2026
+
+O início juntava tudo numa tela só; o usuário pediu uma navegação para
+dividir. Comparadas (A) abas embaixo, (B) menu lateral que abre num botão
+e (C) barra lateral fixa; escolhida a **A**. No celular a barra fica presa
+embaixo; no computador (900 px ou mais) vira uma coluna na lateral
+esquerda. Cinco abas, com ícones em pixel (chapéu e engrenagem
+desenhados para isso):
+
+-   **Mago** (abre aqui): o mago na cena, nível, experiência, a próxima
+    batalha (atalho) e os atributos. A **engrenagem** no topo abre os
+    **Ajustes**: som e música, salvamento (exportar e importar) e as
+    ferramentas de teste (só no computador).
+-   **Foco**: o Pomodoro. Com ele rodando, a barra some e fica só a volta
+    "← Mago".
+-   **Objetivos** e **Desejos**: as listas.
+-   **Aventura**: a próxima batalha, o Diário e a Loja (os dois abrem por
+    cima e voltam para a Aventura).
+
+Batalha, história, cenas, Loja, Diário e Ajustes abrem sem a barra. Nada
+mudou nas regras nem no save. Ainda **não** há o arrastar para os lados
+entre as abas (citado nas direções acima); fica para depois, se fizer
+falta. Arquivos: `src/screens/tabBar.ts`, `hub.ts` (Mago),
+`adventure.ts`, `settings.ts` e `questCard.ts`; a troca de telas
+passa pela função `show` do `main.ts`.
+
 ### Identidade visual --- DECIDIDA em 11/12/2026
 
 -   Estilo: **pixel art** (RPG clássico, estilo 16 bits).
@@ -729,6 +812,31 @@ dos turnos, vida, mana, efeitos e ações disponíveis.
     quem pede "reduzir movimento" no aparelho.
 -   Ícone do app (tela inicial) ainda é o chapéu antigo; pode ser
     refeito em pixel art depois.
+-   **Cores da interface: "Madeira e pergaminho" --- ESCOLHIDA em
+    17/12/2026**, no lugar do roxo (o usuário achou que o roxo saía do
+    estilo da arte). Comparadas lado a lado com o início de verdade: (A)
+    madeira e pergaminho, (B) verdes do Bosque à noite, (C) pedra e
+    lamparina; escolhida a A. Fundo de casca escura (`#120e0c`), cartões de
+    madeira escura (`#2e231c`), botão principal de madeira clara
+    (`#80613f`), texto cor de pergaminho (`#e8d9c0`) e dourado de
+    lamparina (`#f2c868`). Todas as cores vêm das rampas da arte v3; o
+    violeta ficou só na magia arcana (botões de magia e o Despertar). As
+    cores estão em variáveis no começo de `src/styles.css` (`--primary`
+    substituiu `--violet`); a batalha, as histórias e a carta usam as
+    mesmas variáveis. A cor da barra do navegador e do app instalado
+    também mudou. O ícone do app ainda é o antigo, roxo.
+-   **Texturas da interface --- ESCOLHIDAS em 17/12/2026** (o usuário
+    achou o fundo vazio). Comparadas com o início e a batalha de verdade:
+    (A) tábuas escuras, (B) pedra da torre e só os cartões; escolhida a B.
+    Fundo de **parede de pedra** escura (a mesma da torre do mestre, bem
+    apagada), com as bordas da tela escurecidas; **veios de madeira** em
+    pixel por cima de cartões, botões, abas, campos e da etiqueta de ouro;
+    os painéis e botões da batalha ganharam molduras com veios (mais
+    suaves nos botões, para o texto ler fácil). Desenhos em
+    `src/art/v3/textures.ts` (só cores da paleta; os veios são traços
+    transparentes; tudo emenda sem costura), ligados por
+    `src/screens/textures.ts`. As tábuas ficaram de reserva no mesmo
+    arquivo, e as molduras lisas continuam em `ui.ts` (prévia `/arte.html`).
 
 ### Direção artística v2.1 --- estilo APROVADO em 14/12/2026
 
@@ -823,9 +931,32 @@ Demonstração: `npm run dev` e abrir `/arte.html`.
     abafar as batidas curtas), preferência em `src/audio/settings.ts`.
     Prévia: `npm run dev` e abrir `/som.html` (não vai para o site
     publicado).
--   Depois: músicas (tema do início e da batalha), cliques de menu e um
-    aviso melhor para o fim do Pomodoro. Ainda não decidido se a música toca
-    durante o Foco (pode distrair).
+-   **Músicas, no jogo desde 17/12/2026.** **Tema da batalha** (amostra
+    aprovada em 17/12/2026): Lá menor,
+    132 batidas por minuto, 8 compassos (volta de 14,5 s, em loop sem
+    emenda): melodia em pulso, arpejo, baixo em triângulo e bateria de
+    ruído. Partituras em `src/audio/music.ts` (texto de 16 passos por
+    compasso); o loop fica em `src/audio/player.ts` (`playMusic`,
+    `stopMusic`), com volume da música em 0,45 dos efeitos (medido: música
+    em −20 dB, efeitos entre −10 e −15 dB). **Tema do início**: Ré menor,
+    88 batidas por minuto, 8 compassos (volta de 21,8 s), sem bateria, calmo
+    e um pouco melancólico (−18,5 dB). Ouvir as duas em `/som.html`.
+-   Onde toca (escolhido em `src/main.ts`): tema do início no início e nos
+    menus que saem dele (Objetivos, Desejos, Loja, Diário); tema da batalha
+    na luta, que sai com um fade quando entra a vinheta de vitória ou
+    derrota; **Foco sem música** (decisão provisória de 17/12/2026, para não
+    distrair; pode mudar). Histórias e cenas continuam a música que já
+    estava. A música só começa depois do primeiro toque (regra dos
+    navegadores), cala quando a aba ou o app sai da frente e volta depois, e
+    obedece ao botão de som.
+-   **Sons dos botões, no jogo desde 17/12/2026** (pedido do usuário):
+    "clique" (dois bipes curtos subindo) em todo botão e caixa de marcar;
+    "voltar" (os mesmos bipes, descendo) nos botões "← Início" e "Voltar...".
+    Ficam calados os que já têm som próprio: o botão de som e as ações da
+    batalha (Atacar, Defender, técnicas e magias, que tocam no impacto).
+    Um ouvinte só para o jogo todo, em `src/screens/buttonSounds.ts`.
+-   Ainda depois: um aviso melhor para o fim do Pomodoro.
+    Ainda não decidido se a música toca durante o Foco (pode distrair).
 
 ## 11. Tecnologia e arquitetura
 
@@ -935,8 +1066,8 @@ a ordem. 3. Habilidade fundida ocupar um slot. 4. ~~Ações básicas x
 deck~~ --- resolvido: ataque e defesa básicos ficam fora do deck. 5.
 ~~Regeneração de mana~~ --- resolvido: 5% por turno próprio. 6.
 ~~Restaurar após derrota~~ --- resolvido: volta tudo cheio. 7. Redistribuição
-gratuita de atributos no protótipo. 8. Fórmula e periodicidade das
-recompensas de hábitos. 9. ~~Compra com ouro~~ --- técnicas de cajado
+gratuita de atributos no protótipo. 8. ~~Fórmula e periodicidade das
+recompensas de hábitos~~ --- decididas em 17/12/2026 (seção 6, "Hábitos e objetivos permanentes"). 9. ~~Compra com ouro~~ --- técnicas de cajado
 decididas em 14/12/2026 (seção 7); magias à venda decididas e feitas em 15/12/2026 (seção 7). Com tudo comprado
 são 7 habilidades para 6 espaços: por enquanto todas aparecem (15/12/2026);
 a tela de montar o deck fica para depois. Em

@@ -16,8 +16,8 @@ describe('sons da batalha (amostra)', () => {
     expect(() => note('H4')).toThrow();
   });
 
-  it('tem os oito efeitos, todos com nome em português', () => {
-    expect(SOUND_IDS).toHaveLength(8);
+  it('tem os dez sons (oito da batalha e dois dos botões), todos com nome em português', () => {
+    expect(SOUND_IDS).toHaveLength(10);
     for (const id of SOUND_IDS) expect(SOUNDS[id].label.length).toBeGreaterThan(3);
   });
 

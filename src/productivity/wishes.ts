@@ -20,16 +20,23 @@ export const WISH_SIZES: readonly { id: WishSize; label: string; hint: string }[
   { id: 'sonho', label: 'Sonho', hint: 'Um carro, uma viagem' },
 ];
 
-/** Categorias sugeridas (dá para criar outras digitando). */
-export const DEFAULT_WISH_CATEGORIES = [
-  'Jogos',
-  'Livros',
-  'Itens para casa',
-  'Eletrônicos',
-  'Roupas',
-  'Viagens',
-  'Experiências',
+/**
+ * Categorias prontas, escolhidas por fichas (17/12/2026). Dá para criar outras ("+ Nova").
+ * "Geral" é quem não tem categoria (guardado como '').
+ */
+export const WISH_CATEGORIES: readonly { name: string; hint?: string }[] = [
+  { name: 'Roupas' },
+  { name: 'Casa', hint: 'móveis e utensílios' },
+  { name: 'Jogos' },
+  { name: 'Livros' },
+  { name: 'Eletrônicos' },
+  { name: 'Viagens' },
+  { name: 'Experiências' },
 ];
+export const DEFAULT_WISH_CATEGORIES: readonly string[] = WISH_CATEGORIES.map((c) => c.name);
+export const GENERAL_CATEGORY = 'Geral';
+/** Nomes antigos que viraram outra categoria pronta. */
+const CATEGORY_ALIASES: Record<string, string> = { 'itens para casa': 'Casa' };
 
 export interface Wish {
   id: string;
@@ -172,12 +179,45 @@ export function uncompleteWish(save: SaveData, id: string): SaveData {
 
 // ------------------------------------------------------------ categorias
 
-/** Limpa o nome da categoria; se já existir com outra grafia, usa a existente. */
+/**
+ * Limpa o nome da categoria; se já existir com outra grafia, usa a existente.
+ * "Geral" (ou vazio) vira ''; nomes antigos viram a categoria pronta nova (ex.: "Itens para casa" → "Casa").
+ */
 export function cleanCategory(text: string, existing: readonly string[] = []): string {
   const name = text.trim().replace(/\s+/g, ' ');
   if (name.length > WISHES.maxCategoryLength) throw new Error(`Use até ${WISHES.maxCategoryLength} letras na categoria.`);
   const key = categoryKey(name);
-  return [...existing, ...DEFAULT_WISH_CATEGORIES].find((c) => categoryKey(c) === key) ?? name;
+  if (!key || key === categoryKey(GENERAL_CATEGORY)) return '';
+  if (CATEGORY_ALIASES[key]) return CATEGORY_ALIASES[key];
+  // Nova: começa com maiúscula ("esportes" → "Esportes").
+  return [...DEFAULT_WISH_CATEGORIES, ...existing].find((c) => categoryKey(c) === key) ?? name[0].toLocaleUpperCase('pt-BR') + name.slice(1);
+}
+
+/** Nome para mostrar ('' = "Geral"). */
+export function categoryLabel(category: string): string {
+  return category || GENERAL_CATEGORY;
+}
+
+/** Categorias criadas pela pessoa (fora das prontas), em ordem alfabética. */
+export function customCategories(wishes: readonly Wish[]): string[] {
+  const ready = new Set(DEFAULT_WISH_CATEGORIES.map(categoryKey));
+  return categoriesInUse(wishes).filter((c) => !ready.has(categoryKey(c)));
+}
+
+/** Fichas do formulário: Geral, as prontas e as criadas. */
+export function categoryChoices(wishes: readonly Wish[]): string[] {
+  return ['', ...DEFAULT_WISH_CATEGORIES, ...customCategories(wishes)];
+}
+
+/**
+ * Desejos em blocos por categoria, na ordem das fichas (prontas, criadas) e Geral no fim.
+ * Só aparecem blocos com algum desejo.
+ */
+export function groupByCategory(wishes: readonly Wish[]): { category: string; label: string; wishes: Wish[] }[] {
+  const order = [...DEFAULT_WISH_CATEGORIES, ...customCategories(wishes), ''];
+  return order
+    .map((category) => ({ category, label: categoryLabel(category), wishes: wishes.filter((w) => w.category === category) }))
+    .filter((g) => g.wishes.length > 0);
 }
 
 function categoryKey(name: string): string {
@@ -193,13 +233,6 @@ export function setCategory(save: SaveData, id: string, category: string): SaveD
 /** Categorias usadas, em ordem alfabética, com quantos desejos pendentes cada uma tem. */
 export function categoriesInUse(wishes: readonly Wish[]): string[] {
   return [...new Set(wishes.map((w) => w.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-}
-
-/** Sugestões para o campo: as já usadas + as padrão (sem repetir). */
-export function categorySuggestions(wishes: readonly Wish[]): string[] {
-  const used = categoriesInUse(wishes);
-  const keys = new Set(used.map(categoryKey));
-  return [...used, ...DEFAULT_WISH_CATEGORIES.filter((c) => !keys.has(categoryKey(c)))];
 }
 
 /** Percentual guardado do preço (0–100), ou null sem preço. */
@@ -231,7 +264,7 @@ export function parseWish(value: unknown): Wish | null {
     id: v.id,
     title: v.title.slice(0, WISHES.maxTitleLength),
     size: v.size,
-    category: typeof v.category === 'string' ? v.category.trim().slice(0, WISHES.maxCategoryLength) : '',
+    category: typeof v.category === 'string' ? cleanCategory(v.category.slice(0, WISHES.maxCategoryLength)) : '',
     priceCents: price && price > 0 ? price : null,
     savedCents: int(v.savedCents) ?? 0,
     createdAt: typeof v.createdAt === 'number' && Number.isFinite(v.createdAt) ? v.createdAt : 0,

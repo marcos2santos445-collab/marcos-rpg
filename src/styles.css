@@ -4,16 +4,23 @@
  * Animações usam steps() para andar quadro a quadro, como num jogo 16 bits.
  */
 :root {
-  --bg: #120f1f;
-  --bg-2: #1c1733;
-  --card: #231c40;
-  --edge: #0b0818;
-  --text: #ece8f7;
-  --muted: #a49cc4;
-  --gold: #f4c95d;
-  --gold-2: #c98a2a;
-  --violet: #7b61ff;
-  --violet-2: #5236d9;
+  /*
+   * Paleta "Madeira e pergaminho" (escolhida em 17/12/2026, no lugar do roxo):
+   * todas as cores vêm das rampas da arte v3 (casca, madeira, pano, pergaminho
+   * e lamparina). O violeta fica só para a magia arcana, como na arte.
+   */
+  --bg: #120e0c;
+  --bg-2: #1c1512;
+  --card: #2e231c;
+  --edge: #0d0b0a;
+  --text: #e8d9c0;
+  --muted: #b09b80;
+  --gold: #f2c868;
+  --gold-2: #a8681e;
+  /* Botão principal: madeira clara com sombra de madeira média. */
+  --primary: #80613f;
+  --primary-2: #5c4330;
+  --on-primary: #f4ecd8;
   --hp: #4fbf6a;
   --hp-2: #2f8f4a;
   --foe-hp: #e8434f;
@@ -22,6 +29,19 @@
   --mana-2: #2f5fc9;
   /* Jersey 10: C, O, 5 e S bem diferentes (testado contra Pixelify Sans, VT323 etc.). */
   --font-px: 'Jersey 10', system-ui, sans-serif;
+  /* Tons de apoio: brilho do fundo, cartões, superfícies elevadas e fundos rebaixados. */
+  --bg-glow: #241d18;
+  --bg-dot: rgba(184, 165, 130, 0.06);
+  --card-hi: #43342a;
+  --card-alt: #241d18;
+  --raised: #43342a;
+  --raised-2: #2e231c;
+  --raised-3: #5c4a3a;
+  --well: #17130f;
+  --dim: #78644d;
+  --scrim: rgba(13, 11, 10, 0.8);
+  --btn-sec: #5c4a3a;
+  --btn-sec-2: #43342a;
   color-scheme: dark;
 }
 
@@ -34,10 +54,14 @@ body {
   margin: 0;
   min-height: 100%;
   background-color: var(--bg);
+  /* --bg-texture troca os pontinhos por uma textura em pixel; --bg-shade escurece as bordas por cima. */
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(143, 128, 201, 0.12) 1px, transparent 0),
-    linear-gradient(180deg, #1e1740 0%, var(--bg) 420px);
-  background-size: 16px 16px, auto;
+    var(--bg-shade, linear-gradient(transparent, transparent)),
+    var(--bg-texture, radial-gradient(circle at 1px 1px, var(--bg-dot) 1px, transparent 0)),
+    linear-gradient(180deg, var(--bg-glow) 0%, var(--bg) 420px);
+  background-size: auto, var(--bg-texture-size, 16px 16px), auto;
+  background-attachment: fixed, scroll, scroll;
+  image-rendering: pixelated;
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -126,9 +150,9 @@ h2,
 
 /* ---------- Botões ---------- */
 .btn {
-  --btn: var(--violet);
-  --btn-2: var(--violet-2);
-  --btn-text: #fff;
+  --btn: var(--primary);
+  --btn-2: var(--primary-2);
+  --btn-text: var(--on-primary);
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -174,13 +198,13 @@ h2,
 }
 
 .btn--secondary {
-  --btn: #3b2f78;
-  --btn-2: #2a2058;
+  --btn: var(--btn-sec);
+  --btn-2: var(--btn-sec-2);
 }
 
 .btn--ghost {
-  --btn: #2a2348;
-  --btn-2: #1c1733;
+  --btn: var(--raised);
+  --btn-2: var(--raised-2);
   --btn-text: var(--muted);
 }
 
@@ -212,7 +236,7 @@ h2,
 .timer__bar {
   position: relative;
   margin: 2px;
-  background: #0b0818;
+  background: var(--edge);
   overflow: hidden;
   box-shadow:
     0 -2px 0 0 var(--edge),
@@ -226,7 +250,7 @@ h2,
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(11, 8, 24, 0.55) calc(10% - 2px) 10%);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(13, 11, 10, 0.55) calc(10% - 2px) 10%);
   pointer-events: none;
 }
 
@@ -285,13 +309,13 @@ h2,
   margin: 3px;
   padding: 0;
   border: 0;
-  background: var(--card, #1c1733);
+  background: var(--card);
   cursor: pointer;
   box-shadow:
-    0 -3px 0 0 var(--edge, #0b0818),
-    0 3px 0 0 var(--edge, #0b0818),
-    -3px 0 0 0 var(--edge, #0b0818),
-    3px 0 0 0 var(--edge, #0b0818);
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
 }
 
 .sound-toggle img {
@@ -305,7 +329,7 @@ h2,
 }
 
 .sound-toggle:focus-visible {
-  outline: 3px dashed var(--gold, #f4c95d);
+  outline: 3px dashed var(--gold);
   outline-offset: 4px;
 }
 
@@ -417,11 +441,11 @@ h2,
 
 /* Cartões de foco e campanha */
 .card--focus {
-  background: linear-gradient(180deg, #2b2160, var(--card));
+  background: linear-gradient(180deg, var(--card-hi), var(--card));
 }
 
 .card--quest {
-  background: linear-gradient(180deg, #2c2348, var(--card));
+  background: linear-gradient(180deg, var(--card-hi), var(--card));
 }
 
 .quest__row {
@@ -496,7 +520,7 @@ h2,
 .card--dev {
   background: transparent;
   box-shadow: none;
-  outline: 3px dashed #342b5c;
+  outline: 3px dashed var(--raised-3);
   outline-offset: -3px;
 }
 
@@ -622,12 +646,12 @@ h2,
 .focus__warn {
   margin: 0;
   padding: 10px 12px;
-  background: rgba(244, 201, 93, 0.12);
+  background: rgba(242, 200, 104, 0.12);
   box-shadow:
-    0 -2px 0 0 rgba(244, 201, 93, 0.35),
-    0 2px 0 0 rgba(244, 201, 93, 0.35),
-    -2px 0 0 0 rgba(244, 201, 93, 0.35),
-    2px 0 0 0 rgba(244, 201, 93, 0.35);
+    0 -2px 0 0 rgba(242, 200, 104, 0.35),
+    0 2px 0 0 rgba(242, 200, 104, 0.35),
+    -2px 0 0 0 rgba(242, 200, 104, 0.35),
+    2px 0 0 0 rgba(242, 200, 104, 0.35);
   color: var(--gold);
   font-size: 13px;
 }
@@ -706,7 +730,7 @@ h2,
 
 .timer__fill {
   transform: scaleX(0);
-  background: var(--violet);
+  background: var(--primary);
   transition-timing-function: steps(2, end);
 }
 
@@ -812,7 +836,7 @@ h2,
   min-height: 42px;
   padding: 0 4px 3px;
   border: 0;
-  background: #2a2348;
+  background: var(--raised);
   color: var(--muted);
   font-size: 22px;
   cursor: pointer;
@@ -821,18 +845,18 @@ h2,
     0 3px 0 0 var(--edge),
     -3px 0 0 0 var(--edge),
     3px 0 0 0 var(--edge),
-    inset 0 -4px 0 0 #1c1733;
+    inset 0 -4px 0 0 var(--raised-2);
 }
 
 .tab.is-on {
-  background: var(--violet);
+  background: var(--primary);
   color: #fff;
   box-shadow:
     0 -3px 0 0 var(--edge),
     0 3px 0 0 var(--edge),
     -3px 0 0 0 var(--edge),
     3px 0 0 0 var(--edge),
-    inset 0 -4px 0 0 var(--violet-2),
+    inset 0 -4px 0 0 var(--primary-2),
     inset 0 3px 0 0 rgba(255, 255, 255, 0.25);
 }
 
@@ -863,7 +887,7 @@ h2,
   padding: 8px 12px;
   border: 0;
   border-radius: 0;
-  background: #120e24;
+  background: var(--well);
   color: var(--text);
   font: inherit;
   font-size: 16px;
@@ -871,12 +895,12 @@ h2,
 }
 
 .field::placeholder {
-  color: #6f6893;
+  color: var(--dim);
 }
 
 .field:focus {
   outline: none;
-  box-shadow: inset 0 3px 0 0 rgba(0, 0, 0, 0.45), 0 0 0 3px var(--violet);
+  box-shadow: inset 0 3px 0 0 rgba(0, 0, 0, 0.45), 0 0 0 3px var(--primary);
 }
 
 .field--num {
@@ -895,7 +919,7 @@ h2,
   align-items: center;
   padding: 4px 2px 6px;
   border: 0;
-  background: #2a2348;
+  background: var(--raised);
   color: var(--muted);
   font-size: 20px;
   line-height: 1;
@@ -933,7 +957,7 @@ h2,
 .check input {
   width: 20px;
   height: 20px;
-  accent-color: var(--violet);
+  accent-color: var(--primary);
 }
 
 .goal-form__target {
@@ -977,7 +1001,7 @@ h2,
 }
 
 .goal.is-done {
-  background: #1d1934;
+  background: var(--card-alt);
 }
 
 .goal__check {
@@ -990,7 +1014,7 @@ h2,
   margin: 3px;
   padding: 0;
   border: 0;
-  background: #120e24;
+  background: var(--well);
   cursor: pointer;
   box-shadow: 0 0 0 3px var(--edge), inset 0 3px 0 0 rgba(0, 0, 0, 0.45);
 }
@@ -1035,7 +1059,7 @@ h2,
   padding: 0 0 4px;
   border: 0;
   background: none;
-  color: #6f6893;
+  color: var(--dim);
   font-size: 30px;
   line-height: 1;
   cursor: pointer;
@@ -1049,7 +1073,7 @@ h2,
   position: relative;
   height: 16px;
   margin: 10px 3px 0;
-  background: #120e24;
+  background: var(--well);
   box-shadow: 0 0 0 3px var(--edge);
 }
 
@@ -1162,7 +1186,7 @@ h2,
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  background: #1a1530;
+  background: var(--card-alt);
   box-shadow: 0 0 0 2px var(--edge);
 }
 
@@ -1244,7 +1268,7 @@ h2,
 }
 
 .entry-dialog::backdrop {
-  background: rgba(10, 8, 20, 0.8);
+  background: var(--scrim);
 }
 
 .entry-form {
@@ -1297,7 +1321,7 @@ h2,
   height: 44px;
   padding: 0;
   border: 0;
-  background: #120e24;
+  background: var(--well);
   cursor: pointer;
   box-shadow: 0 0 0 3px var(--edge);
 }
@@ -1395,7 +1419,7 @@ h2,
 .tag {
   padding: 2px 8px 3px;
   border: 0;
-  background: #120e24;
+  background: var(--well);
   color: var(--muted);
   font-family: var(--font-px);
   font-size: 17px;
@@ -1509,7 +1533,7 @@ h2,
 }
 
 .shop__item.is-owned {
-  background: #1d1934;
+  background: var(--card-alt);
 }
 
 .shop__section {
@@ -1548,4 +1572,612 @@ h2,
   .burst {
     display: none;
   }
+}
+
+/* ---------- Texturas (escolhidas em 17/12/2026) ----------
+ * Veios de madeira em pixel (src/art/v3/textures.ts) por cima da cor de cada
+ * cartão e botão. As variáveis vêm de src/screens/textures.ts. */
+.card,
+.option,
+.done,
+.btn,
+.chip,
+.tab,
+.field,
+.gold-pill,
+.sound-toggle {
+  background-image: var(--tex-grain, none);
+  background-size: var(--tex-grain-size, auto);
+  image-rendering: pixelated;
+}
+
+/* Cartões de foco e campanha: os veios vão por cima do degradê deles. */
+.card--focus,
+.card--quest {
+  background-image: var(--tex-grain, none), linear-gradient(180deg, var(--card-hi), var(--card));
+  background-size: var(--tex-grain-size, auto), auto;
+}
+
+/* ---------- Barra de abas (escolhida em 17/12/2026) ----------
+   Celular: presa embaixo. Computador (900 px ou mais): coluna na lateral esquerda. */
+:root {
+  --tabbar-h: 66px;
+  --tabbar-w: 200px;
+}
+
+.tabbar {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+  background-color: var(--card-alt);
+  background-image: var(--tex-grain, none);
+  background-size: var(--tex-grain-size, auto);
+  image-rendering: pixelated;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    inset 0 3px 0 0 var(--raised);
+}
+
+.tabbar__item {
+  --icon-px: 3px;
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--tabbar-h) - 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-px);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.tabbar__item .icon {
+  filter: grayscale(0.7) brightness(0.8);
+}
+
+.tabbar__item[aria-current='page'] {
+  color: var(--gold);
+  background: var(--raised-2);
+  box-shadow: inset 0 3px 0 0 var(--gold-2);
+}
+
+.tabbar__item[aria-current='page'] .icon {
+  filter: none;
+}
+
+.tabbar__item:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+/* Espaço para a barra não cobrir o fim da tela nem os avisos. */
+.app--tabs > main {
+  padding-bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+}
+
+.app--tabs .toast {
+  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+}
+
+/* Nas abas não há para onde "voltar"; o Pomodoro rodando esconde a barra e mostra a volta. */
+.app--tabs main:not(.focus--running) [data-back] {
+  visibility: hidden;
+}
+
+.app--tabs .focus--running ~ .tabbar {
+  display: none;
+}
+
+.app--tabs > main.focus--running {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .tabbar {
+    top: 0;
+    right: auto;
+    width: var(--tabbar-w);
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 10px;
+    box-shadow:
+      3px 0 0 0 var(--edge),
+      inset -3px 0 0 0 var(--raised);
+  }
+
+  .tabbar__item {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+    font-size: 24px;
+  }
+
+  .tabbar__item[aria-current='page'] {
+    box-shadow: inset 4px 0 0 0 var(--gold-2);
+  }
+
+  .app--tabs > main {
+    padding-left: calc(var(--tabbar-w) + 16px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    max-width: calc(480px + var(--tabbar-w));
+  }
+
+  .app--tabs > main.focus--running {
+    padding-left: 16px;
+    max-width: 480px;
+  }
+
+  .app--tabs .toast {
+    bottom: max(24px, env(safe-area-inset-bottom));
+    left: calc(50% + var(--tabbar-w) / 2);
+  }
+}
+
+/* ---------- Objetivos: seletor Hábitos | Objetivos e cartões de criar (17/12/2026) ---------- */
+.segmented {
+  display: flex;
+  gap: 6px;
+  margin: 3px;
+}
+
+.segmented__btn {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 4px 4px;
+  border: 0;
+  background: var(--card-alt);
+  background-image: var(--tex-grain, none);
+  background-size: var(--tex-grain-size, auto);
+  image-rendering: pixelated;
+  color: var(--muted);
+  font-family: var(--font-px);
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.segmented__btn.is-on {
+  background-color: var(--gold);
+  color: #2a1a05;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge),
+    inset 0 -4px 0 0 var(--gold-2);
+}
+
+.segmented__btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.habits-view,
+.objectives-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.habits-view[hidden],
+.objectives-view[hidden] {
+  display: none;
+}
+
+.goals__new {
+  flex: none;
+}
+
+.habits__group {
+  margin: 4px 0 -4px;
+  font-size: 24px;
+}
+
+.habits__group small {
+  margin-left: 6px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.habit__info {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.habit--off {
+  opacity: 0.75;
+}
+
+.habits__empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.habit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.habit-days {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.habit-day {
+  min-height: 36px;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.habit-form__actions {
+  display: flex;
+}
+
+/* Cartão que sobe de baixo (com o fundo escurecido atrás). */
+.sheet {
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  background-color: var(--card);
+  background-image: var(--tex-grain, none);
+  background-size: var(--tex-grain-size, auto);
+  image-rendering: pixelated;
+  color: var(--text);
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    inset 0 3px 0 0 var(--raised-3);
+}
+
+.sheet[open] {
+  animation: sheet-up 0.24s steps(6, end);
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+}
+
+.sheet__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px max(20px, env(safe-area-inset-bottom));
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 30px;
+  color: var(--gold);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+
+/* ---------- Desejos em blocos por categoria (17/12/2026) ---------- */
+.wish-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wish-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wish-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 4px;
+  border: 0;
+  border-bottom: 3px solid var(--raised);
+  background: none;
+  color: var(--gold);
+  font-family: var(--font-px);
+  font-size: 26px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wish-group__name small {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wish-group__count {
+  flex: none;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.wish-group__head:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 3px;
+}
+
+.cat-chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  justify-content: center;
+  padding: 2px 12px 5px;
+  font-size: 20px;
+}
+
+.cat-chip small {
+  font-size: 12px;
+}
+
+.cat-chip--new {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--raised-3);
+}
+
+/* Desejo em linha compacta (17/12/2026): tocar abre os detalhes. */
+.wish-group .goal-list,
+.wish-groups > .goal-list {
+  gap: 8px;
+}
+
+.wish-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  background-color: var(--card);
+  background-image: var(--tex-grain, none);
+  background-size: var(--tex-grain-size, auto);
+  image-rendering: pixelated;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.wish-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wish-row__title {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wish-row__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wish-row__bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  background: var(--well);
+}
+
+.wish-row__bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+}
+
+.wish-row__done {
+  --icon-px: 3px;
+  flex: none;
+  min-height: 40px;
+  width: 48px;
+  padding: 0 0 4px;
+}
+
+.wish-row__icon {
+  --icon-px: 2px;
+  flex: none;
+  padding-right: 8px;
+  opacity: 0.8;
+}
+
+.wish-row.is-done .wish-row__title {
+  color: var(--muted);
+}
+
+.wish-row__main:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+.wish-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wish-detail__title {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.wish-detail__line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.wish-detail__del {
+  align-self: center;
+  color: var(--dim);
+  font-size: 20px;
+}
+
+/* ---------- Dias na aba Hoje: planejar e histórico (17/12/2026) ---------- */
+.day-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin: 3px;
+}
+
+.day-nav[hidden] {
+  display: none;
+}
+
+.day-nav__arrow {
+  flex: none;
+  width: 52px;
+  border: 0;
+  background: var(--raised);
+  color: var(--gold);
+  font-family: var(--font-px);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.day-nav__label {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 0;
+  background: var(--card-alt);
+  color: var(--text);
+  font-family: var(--font-px);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.day-nav__label:disabled {
+  cursor: default;
+}
+
+.day-nav__label strong {
+  color: var(--gold);
+  font-weight: 400;
+}
+
+.day-nav__label span {
+  color: var(--muted);
+}
+
+.day-nav__label small {
+  flex-basis: 100%;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.day-nav__arrow:focus-visible,
+.day-nav__label:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Caixinha vazia e apagada: a tarefa ainda não pode ser marcada. */
+.goal__check--planned {
+  background: transparent;
+  box-shadow: 0 0 0 3px var(--raised-3);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.goal__move {
+  align-self: flex-start;
+  padding: 2px 0;
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.goal--history .goal__check {
+  cursor: default;
+}
+
+/* Nos dias passados (histórico) não se cria tarefa. */
+.goals__new[hidden] {
+  display: none;
 }

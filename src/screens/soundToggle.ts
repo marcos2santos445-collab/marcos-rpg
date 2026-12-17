@@ -2,7 +2,7 @@
 // src/audio/settings.ts, numa chave própria, fora do save.
 import { toPngUrl } from '../art/v2/render';
 import { ui3Icon } from '../art/v3/ui';
-import { playSound } from '../audio/player';
+import { playSound, refreshMusic } from '../audio/player';
 import { setSoundOn, soundOn } from '../audio/settings';
 import type { KeyValueStorage } from '../storage/save';
 
@@ -31,6 +31,7 @@ export function wireSoundToggle(root: ParentNode, storage: KeyValueStorage): voi
     const on = !soundOn(storage);
     setSoundOn(storage, on);
     paint();
+    refreshMusic();
     // Ao ligar, um toque curto confirma que o som está saindo.
     if (on) playSound('defesa', 0, storage);
   });
