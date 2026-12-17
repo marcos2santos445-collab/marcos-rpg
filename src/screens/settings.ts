@@ -13,6 +13,7 @@ import {
   type KeyValueStorage,
 } from '../storage/save';
 import { ICONS } from './art';
+import { cloudCardHtml, wireCloudCard } from './cloudPanel';
 import { soundToggleHtml, wireSoundToggle } from './soundToggle';
 
 /** XP do botão de teste — equivale a um Pomodoro de 25 min (seção 6). Temporário. */
@@ -24,7 +25,7 @@ export interface SettingsNav {
   onExit(): void;
 }
 
-export function mountSettings(root: HTMLElement, storage: KeyValueStorage, nav: SettingsNav): void {
+export function mountSettings(root: HTMLElement, storage: KeyValueStorage, nav: SettingsNav): () => void {
   root.innerHTML = `
     <main class="goals settings">
       <header class="focus__top">
@@ -44,12 +45,14 @@ export function mountSettings(root: HTMLElement, storage: KeyValueStorage, nav: 
         </div>
       </section>
 
+      ${cloudCardHtml()}
+
       <section class="card" aria-label="Salvamento">
         <div class="quest__row">
           <span class="quest__icon">${ICONS.disk}</span>
           <div>
             <h2 class="quest__title">Salvamento</h2>
-            <p class="quest__foes">Seu progresso fica só neste navegador. Guarde uma cópia em arquivo de vez em quando.</p>
+            <p class="quest__foes">Seu progresso fica neste navegador (e na nuvem, se você entrar). Uma cópia em arquivo também é boa ideia de vez em quando.</p>
           </div>
         </div>
         <div class="backup__actions">
@@ -88,6 +91,7 @@ export function mountSettings(root: HTMLElement, storage: KeyValueStorage, nav: 
   }
 
   wireSoundToggle(root, storage);
+  const stopCloud = wireCloudCard(root, showToast);
   q('[data-back]').addEventListener('click', () => nav.onExit());
 
   q('[data-export]').addEventListener('click', () => {
@@ -140,4 +144,6 @@ export function mountSettings(root: HTMLElement, storage: KeyValueStorage, nav: 
       showToast('Progresso zerado.');
     });
   }
+
+  return stopCloud;
 }

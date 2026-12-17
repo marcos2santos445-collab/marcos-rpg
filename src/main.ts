@@ -21,6 +21,8 @@ import { BATTLE_THEME, HUB_THEME } from './audio/music';
 import { playMusic, stopMusic } from './audio/player';
 import { installButtonSounds } from './screens/buttonSounds';
 import { applyTextures } from './screens/textures';
+import { startCloud } from './cloud/cloud';
+import { showConflictSheet } from './screens/cloudPanel';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Elemento #app não encontrado');
@@ -146,3 +148,13 @@ const startSave = loadSave(storage);
 if (startSave.activePomodoro) showFocus();
 else if (needsLetterCutscene(startSave.seenStory)) showLetter(showHub, 'Atravessar o Bosque');
 else showHub();
+
+// Nuvem (17/12/2026): sincroniza em segundo plano. Se baixar um save mais novo de outro
+// aparelho, recarrega (menos no meio de um Pomodoro: aí espera a próxima tela).
+void startCloud(storage, {
+  onDownloaded: () => {
+    if (document.querySelector('.focus--running')) return;
+    window.location.reload();
+  },
+  onConflict: showConflictSheet,
+});

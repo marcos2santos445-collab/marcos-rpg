@@ -18,6 +18,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource/jersey-10": "^5.3.1"
+    "@fontsource/jersey-10": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1"
   }
 }

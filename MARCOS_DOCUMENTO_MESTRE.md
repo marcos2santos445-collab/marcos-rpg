@@ -971,8 +971,36 @@ Demonstração: `npm run dev` e abrir `/arte.html`.
     hub/combate pedirem; não é obrigatório no protótipo.
 -   Vitest para testes automatizados.
 -   Salvamento local no navegador (localStorage), com exportar/importar
-    backup previsto. Sincronização na nuvem (ex.: Supabase grátis) fica
-    para o futuro.
+    backup.
+-   **Nuvem: Supabase grátis --- COMEÇADA em 17/12/2026.** Projeto
+    `marcos-rpg` (região São Paulo) numa conta pessoal, separada da
+    organização da igreja. Biblioteca `@supabase/supabase-js`, carregada só
+    quando a nuvem é usada.
+    -   Entrar: nos Ajustes, **e-mail e senha só do jogo** (8+ caracteres),
+        com "Criar conta" e "Esqueci a senha". Escolhido em 17/12/2026: o
+        plano grátis não deixa pôr código no e-mail (só com servidor de
+        e-mail próprio), e só link não serve no iPhone, onde o app instalado
+        não divide a sessão com o Safari. Ao criar a conta chega um link de
+        confirmação uma vez. O e-mail padrão do Supabase manda poucos por
+        hora (~2) e em inglês.
+    -   Painel: projeto `qnwcfuvoeogbnkbnecgs`; Site URL = o site
+        publicado; Redirect URLs = o site e `http://localhost:5173/**`.
+    -   A biblioteca só é baixada por quem já entrou (ou chega por um link
+        do e-mail); para os outros, o app não muda de peso.
+    -   Dados: tabela `saves` (`supabase/schema.sql`), uma linha por
+        pessoa com o save inteiro; trava RLS: cada um só lê e grava o seu;
+        limite de 1 MB; a hora da gravação é do servidor.
+    -   O save do aparelho continua sendo o principal (funciona sem
+        internet). Envio 4 s depois de cada mudança, ao sair do app e
+        quando a internet volta; ao abrir e ao voltar ao app, busca o que
+        outro aparelho mandou.
+    -   Regra de quem ganha (`src/cloud/sync.ts`): só o aparelho mudou →
+        envia; só a nuvem mudou → baixa e recarrega (no meio de um Pomodoro,
+        espera); os dois mudaram → cartão **"Qual save usar?"** com o resumo
+        de cada um, sem nunca sobrescrever calado. Primeira vez num aparelho
+        com save vazio → baixa direto.
+    -   Só a chave **publicável** fica no código (é pública por natureza);
+        a secreta e a senha do banco nunca entram no projeto.
 -   Hospedagem gratuita: **GitHub Pages** (escolhido em 11/12/2026;
     **publicado em 16/12/2026**). Exige commits e envio do código ao GitHub.
     **Decidido em 16/12/2026:** repositório **público** (código e

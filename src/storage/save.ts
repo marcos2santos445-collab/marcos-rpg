@@ -122,8 +122,20 @@ export function loadSave(storage: KeyValueStorage): SaveData {
   }
 }
 
+/** Quando o save deste aparelho mudou pela última vez (ms) — a nuvem usa para saber o que enviar. */
+export const CHANGED_KEY = 'marcos.save.alterado';
+
+let writeListener: (() => void) | null = null;
+
+/** A nuvem se inscreve aqui para enviar o save um pouco depois de cada mudança. */
+export function onSaveWritten(listener: (() => void) | null): void {
+  writeListener = listener;
+}
+
 export function writeSave(storage: KeyValueStorage, data: SaveData): void {
   storage.setItem(SAVE_KEY, JSON.stringify(data));
+  storage.setItem(CHANGED_KEY, String(Date.now()));
+  writeListener?.();
 }
 
 /**

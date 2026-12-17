@@ -2181,3 +2181,127 @@ h2,
 .goals__new[hidden] {
   display: none;
 }
+
+/* ---------- Nuvem (17/12/2026): bloco nos Ajustes e "Qual save usar?" ---------- */
+.cloud {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cloud__form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cloud__input {
+  flex: 1 1 180px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--well);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  box-shadow: 0 0 0 3px var(--edge), inset 0 3px 0 0 rgba(0, 0, 0, 0.45);
+}
+
+.cloud__input--code {
+  flex: 0 1 180px;
+  font-family: var(--font-px);
+  font-size: 28px;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.cloud__input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.cloud__error {
+  margin: 0;
+  min-height: 1em;
+  color: var(--danger, #e07a5f);
+  font-size: 14px;
+}
+
+.cloud__link {
+  align-self: flex-start;
+  font-size: 18px;
+}
+
+.cloud__status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cloud__status--ok {
+  color: var(--gold);
+}
+
+.cloud__status--conflict,
+.cloud__status--error {
+  color: var(--danger, #e07a5f);
+}
+
+.conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 3px;
+}
+
+.conflict__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 0;
+  background: var(--card-alt);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
+}
+
+.conflict__pick strong {
+  font-family: var(--font-px);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.conflict__pick span {
+  font-size: 14px;
+}
+
+.conflict__pick small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.conflict__pick:hover,
+.conflict__pick:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.cloud__modes {
+  margin: 3px;
+}
+
+.cloud__form .cloud__input {
+  flex-basis: 100%;
+}
+
+.cloud__submit {
+  flex: 1 1 100%;
+}
