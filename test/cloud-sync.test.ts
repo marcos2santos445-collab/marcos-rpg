@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { passwordProblem, decideSync, hasProgress, looksLikeEmail, readMeta, sameSave, saveSummary, writeMeta, type SyncInput } from '../src/cloud/sync';
+import { siteUrlFrom } from '../src/cloud/cloud';
 import { CHANGED_KEY, newSave, onSaveWritten, writeSave, type KeyValueStorage } from '../src/storage/save';
 
 function memory(): KeyValueStorage & { data: Map<string, string> } {
@@ -78,5 +79,14 @@ describe('nuvem: apoio', () => {
     expect(passwordProblem('1234567')).toContain('8 caracteres');
     expect(passwordProblem('magia123')).toBeNull();
     expect(passwordProblem('x'.repeat(73))).toContain('longa');
+  });
+});
+
+describe('nuvem: endereço de volta dos e-mails', () => {
+  it('fica dentro da pasta do jogo, sem ? nem #', () => {
+    const site = 'https://marcos2santos445-collab.github.io/marcos-rpg/';
+    expect(siteUrlFrom(site, './')).toBe(site);
+    expect(siteUrlFrom(site + 'index.html?x=1#access_token=abc', './')).toBe(site);
+    expect(siteUrlFrom('http://localhost:5173/', './')).toBe('http://localhost:5173/');
   });
 });

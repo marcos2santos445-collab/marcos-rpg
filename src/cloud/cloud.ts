@@ -238,7 +238,19 @@ export async function resolveConflict(choice: 'nuvem' | 'aparelho'): Promise<voi
   setStatus({ state: 'ok', email: user.email, at: Date.now() });
 }
 
-const siteUrl = (): string => location.origin + import.meta.env.BASE_URL;
+/**
+ * Endereço do jogo para os links dos e-mails voltarem. O site usa base relativa ('./'),
+ * então resolve a partir da página atual: .../marcos-rpg/ (corrigido em 17/12/2026 —
+ * juntar origin + './' dava um endereço fora da pasta e o GitHub respondia 404).
+ */
+export const siteUrl = (): string => siteUrlFrom(location.href, import.meta.env.BASE_URL);
+
+export function siteUrlFrom(pageUrl: string, base: string): string {
+  const url = new URL(base, pageUrl);
+  url.search = '';
+  url.hash = '';
+  return url.href;
+}
 
 /**
  * Cria a conta. Devolve true se já entrou; false se precisa confirmar o e-mail antes
