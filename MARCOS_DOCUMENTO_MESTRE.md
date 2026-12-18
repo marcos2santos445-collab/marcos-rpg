@@ -740,6 +740,15 @@ enterrada.
     comprar magias.
 -   Pode pausar; o tempo pausado não conta. A recompensa vem ao
     completar o tempo de foco. Cancelar não dá recompensa.
+-   Janela flutuante (decidida em 18/12/2026): com o Pomodoro rodando,
+    "Abrir janela flutuante" abre uma janelinha que fica por cima dos
+    outros programas, com o mago treinando, o tempo, a barra, a fase
+    (Focando…/Pausado) e Pausar/Continuar; ao terminar, mostra
+    "Concluído! +XP" até a pessoa fechar. **Só no computador** (Chrome e
+    Edge, que têm a "Document Picture-in-Picture"): no celular o botão não
+    aparece --- no iPhone o Safari congela a página ao sair dele, e o
+    usuário preferiu não oferecer algo que poderia parar. A janelinha só
+    mostra; o tempo continua vindo da hora real.
 -   Teto diário: até 8 horas de foco por dia (dia do calendário) dão
     recompensa. Depois disso o Pomodoro funciona, mas sem XP nem ouro.
     Um Pomodoro que ultrapassa o teto rende só a parte que cabe nele

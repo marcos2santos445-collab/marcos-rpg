@@ -64,11 +64,16 @@ export interface MiniSceneOptions {
   foeX?: number;
   /** Recorte da cena mostrado (para "aproximar a câmera"); sem ele, a cena inteira. */
   view?: { x: number; y: number; w: number; h: number };
+  /** Relógio de quadros (padrão: o da janela principal). A janela flutuante passa o dela,
+   *  que continua rodando mesmo com a janela principal minimizada. */
+  raf?: (cb: FrameRequestCallback) => number;
 }
 
 export interface MiniScene {
   /** Pausado: tudo para no quadro em que está (Pomodoro pausado). */
   setPaused(paused: boolean): void;
+  /** Para de desenhar de vez (ao sair da tela ou fechar a janela flutuante). */
+  stop(): void;
 }
 
 /** Tempo entre um golpe e o seguinte no treino (ms). */
@@ -76,6 +81,8 @@ const SPAR_GAP_MS = 1100;
 
 export function mountMiniScene(canvas: HTMLCanvasElement, opts: MiniSceneOptions): MiniScene {
   const view = opts.view ?? { x: 0, y: 0, ...{ w: FOREST3_SIZE.width, h: FOREST3_SIZE.height } };
+  const raf = opts.raf ?? ((cb: FrameRequestCallback) => requestAnimationFrame(cb));
+  let stopped = false;
   canvas.width = view.w;
   canvas.height = view.h;
   const ctx = canvas.getContext('2d')!;
@@ -150,8 +157,8 @@ export function mountMiniScene(canvas: HTMLCanvasElement, opts: MiniSceneOptions
     if (foe) paint(img, foe.canvas, foeX - foe.anim.originX, GROUND3_Y - foe.anim.originY);
     for (const f of fxs) paint(img, f.clip.canvas, f.x - f.clip.anim.originX, f.y - f.clip.anim.originY);
     ctx.putImageData(img, -view.x, -view.y, view.x, view.y, view.w, view.h);
-    requestAnimationFrame(tick);
+    if (!stopped) raf(tick);
   };
-  requestAnimationFrame(tick);
-  return { setPaused: (p) => (paused = p) };
+  raf(tick);
+  return { setPaused: (p) => (paused = p), stop: () => (stopped = true) };
 }

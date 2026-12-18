@@ -2305,3 +2305,66 @@ h2,
 .cloud__submit {
   flex: 1 1 100%;
 }
+
+/* ---------- Janela flutuante do Pomodoro (18/12/2026, só no computador) ----------
+   Tudo cabe na janela, de qualquer tamanho: o mago encolhe e o tempo acompanha. */
+body.pip {
+  min-height: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.pip__main {
+  box-sizing: border-box;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+.pip__arena {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 0 0 3px var(--edge);
+}
+
+.pip__arena .arena__scene {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.pip__clock {
+  flex: none;
+  font-size: clamp(32px, min(20vw, 17vh), 96px);
+  text-align: center;
+  line-height: 1;
+}
+
+.pip__bar {
+  flex: none;
+  height: 10px;
+  margin: 2px;
+}
+
+.pip__row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pip__state {
+  font-size: 18px;
+}
+
+.pip__toggle {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 20px;
+}

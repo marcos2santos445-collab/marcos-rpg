@@ -17,7 +17,8 @@ import {
 } from '../productivity/pomodoro';
 import { loadSave, writeSave, type KeyValueStorage } from '../storage/save';
 import { ICONS, starBurst } from './art';
-import { mountMiniScene, type MiniScene } from './miniScene';
+import { mountMiniScene, type MiniScene, type MiniSceneOptions } from './miniScene';
+import { openFocusPip, pipSupported, type FocusPip } from './focusPip';
 import { mageOutfit } from '../game/characters/mage';
 
 export interface FocusNav {
@@ -34,6 +35,9 @@ let audio: AudioContext | null = null;
 export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: FocusNav): () => void {
   let tick: number | undefined;
   let arena: MiniScene | null = null;
+  /** Janela flutuante aberta (só no computador). */
+  let pip: FocusPip | null = null;
+  let sceneOpts: MiniSceneOptions | null = null;
 
   root.innerHTML = `
     <main class="focus">
@@ -47,8 +51,20 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
   const body = root.querySelector<HTMLElement>('[data-body]')!;
   const main = root.querySelector<HTMLElement>('main')!;
 
+  function closePip(): void {
+    pip?.close();
+    pip = null;
+  }
+
+  function stopArena(): void {
+    arena?.stop();
+    arena = null;
+  }
+
   function dispose(): void {
     window.clearInterval(tick);
+    closePip();
+    stopArena();
     document.removeEventListener('visibilitychange', onVisibility);
     document.title = BASE_TITLE;
   }
@@ -73,6 +89,8 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
   // ------------------------------------------------------------ telas
 
   function showChoose(): void {
+    closePip();
+    stopArena();
     window.clearInterval(tick);
     setRunning(false);
     document.title = BASE_TITLE;
@@ -137,10 +155,15 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
         <button type="button" class="btn btn--ghost" data-cancel>Cancelar</button>
       </div>
       <p class="focus__note">Pode sair desta tela ou minimizar: o tempo continua contando.</p>
+      ${
+        pipSupported()
+          ? '<button type="button" class="link-btn focus__notify" data-pip>Abrir janela flutuante</button>'
+          : ''
+      }
       ${notifyButton()}`;
 
     // O mago treina contra o próximo inimigo enquanto o tempo corre (só desenho).
-    arena = mountMiniScene(body.querySelector<HTMLCanvasElement>('[data-arena]')!, {
+    sceneOpts = {
       phase: scenePhase(save.completedBattles),
       mageX: 124,
       outfit: mageOutfit(save.completedBattles),
@@ -148,17 +171,27 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
       foeX: 184,
       // Aproxima nos dois (recorte de 192×108, mesma proporção da cena)
       view: { x: 58, y: 66, w: 192, h: 108 },
-    });
+    };
+    stopArena();
+    arena = mountMiniScene(body.querySelector<HTMLCanvasElement>('[data-arena]')!, sceneOpts);
 
-    body.querySelector('[data-toggle]')!.addEventListener('click', () => {
-      unlockAudio();
-      const s = loadSave(storage);
-      if (!s.activePomodoro) return showChoose();
-      const now = Date.now();
-      s.activePomodoro = isRunning(s.activePomodoro)
-        ? pauseSession(s.activePomodoro, now)
-        : resumeSession(s.activePomodoro, now);
-      writeSave(storage, s);
+    body.querySelector('[data-toggle]')!.addEventListener('click', togglePause);
+
+    body.querySelector('[data-pip]')?.addEventListener('click', async () => {
+      if (pip) return closePip();
+      try {
+        pip = await openFocusPip(sceneOpts!, {
+          onToggle: togglePause,
+          onTick: update,
+          onClosed: () => {
+            pip = null;
+            pipButtonText();
+          },
+        });
+      } catch {
+        pip = null; // o navegador recusou (ex.: sem o toque do usuário)
+      }
+      pipButtonText();
       update();
     });
 
@@ -176,8 +209,29 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
     update();
   }
 
+  function togglePause(): void {
+    unlockAudio();
+    const s = loadSave(storage);
+    if (!s.activePomodoro) return showChoose();
+    const now = Date.now();
+    s.activePomodoro = isRunning(s.activePomodoro)
+      ? pauseSession(s.activePomodoro, now)
+      : resumeSession(s.activePomodoro, now);
+    writeSave(storage, s);
+    update();
+  }
+
+  function pipButtonText(): void {
+    const btn = body.querySelector<HTMLElement>('[data-pip]');
+    if (btn) btn.textContent = pip ? 'Fechar janela flutuante' : 'Abrir janela flutuante';
+  }
+
   function showDone(reward: PomodoroReward, levelBefore: number, levelAfter: number): void {
     window.clearInterval(tick);
+    stopArena();
+    // A janelinha fica com o aviso até a pessoa fechar.
+    pip?.renderDone(reward.xp > 0 ? `Concluído! +${reward.xp} XP` : 'Concluído!');
+    pip = null;
     setRunning(false);
     document.title = BASE_TITLE;
     const gained = reward.xp > 0 || reward.gold > 0;
@@ -234,6 +288,7 @@ export function mountFocus(root: HTMLElement, storage: KeyValueStorage, nav: Foc
     body.querySelector<HTMLElement>('[data-state]')!.textContent = running ? 'Focando…' : 'Pausado';
     body.querySelector<HTMLElement>('[data-toggle]')!.textContent = running ? 'Pausar' : 'Continuar';
     arena?.setPaused(!running);
+    pip?.render({ clock: left, fraction: elapsedMs(session, now) / session.durationMs, running });
     document.title = `${left} · Foco — MARCOS`;
   }
 
